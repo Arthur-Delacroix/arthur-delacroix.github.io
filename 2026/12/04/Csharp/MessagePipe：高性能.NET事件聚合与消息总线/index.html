@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"arthur-delacroix.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.27.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12,"width":300},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"default"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="详细内容一、事件聚合器 &#x2F; 消息总线：解决对象间解耦通信 问题陈述：不同对象要通信，传引用要层层注入、用单例又引入全局耦合与生命周期管理难题，怎么办？ 机制：Event Aggregator &#x2F; Message Bus &#x2F; Messenger 是同一个概念的不同叫法——一个负责收发消息的中枢，让发布者与订阅者互不持有引用。生态中常见实现：后端 MediatR（CQRS 中介者）、Prism IEv">
+<meta property="og:type" content="article">
+<meta property="og:title" content="MessagePipe：高性能.NET事件聚合与消息总线">
+<meta property="og:url" content="https://arthur-delacroix.github.io/2026/12/04/Csharp/MessagePipe%EF%BC%9A%E9%AB%98%E6%80%A7%E8%83%BD.NET%E4%BA%8B%E4%BB%B6%E8%81%9A%E5%90%88%E4%B8%8E%E6%B6%88%E6%81%AF%E6%80%BB%E7%BA%BF/index.html">
+<meta property="og:site_name" content="Arthur&#39;s Blog">
+<meta property="og:description" content="详细内容一、事件聚合器 &#x2F; 消息总线：解决对象间解耦通信 问题陈述：不同对象要通信，传引用要层层注入、用单例又引入全局耦合与生命周期管理难题，怎么办？ 机制：Event Aggregator &#x2F; Message Bus &#x2F; Messenger 是同一个概念的不同叫法——一个负责收发消息的中枢，让发布者与订阅者互不持有引用。生态中常见实现：后端 MediatR（CQRS 中介者）、Prism IEv">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-04T12:54:40.000Z">
+<meta property="article:modified_time" content="2026-12-30T07:51:56.949Z">
+<meta property="article:author" content="Arthur Delacroix">
+<meta property="article:tag" content="CSharp">
+<meta property="article:tag" content="DotNet">
+<meta property="article:tag" content="EventAggregator">
+<meta property="article:tag" content="MessagePipe">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://arthur-delacroix.github.io/2026/12/04/Csharp/MessagePipe%EF%BC%9A%E9%AB%98%E6%80%A7%E8%83%BD.NET%E4%BA%8B%E4%BB%B6%E8%81%9A%E5%90%88%E4%B8%8E%E6%B6%88%E6%81%AF%E6%80%BB%E7%BA%BF/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://arthur-delacroix.github.io/2026/12/04/Csharp/MessagePipe%EF%BC%9A%E9%AB%98%E6%80%A7%E8%83%BD.NET%E4%BA%8B%E4%BB%B6%E8%81%9A%E5%90%88%E4%B8%8E%E6%B6%88%E6%81%AF%E6%80%BB%E7%BA%BF/","path":"2026/12/04/Csharp/MessagePipe：高性能.NET事件聚合与消息总线/","title":"MessagePipe：高性能.NET事件聚合与消息总线"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>MessagePipe：高性能.NET事件聚合与消息总线 | Arthur's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@next-theme/pjax@0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lozad@1.16.0/dist/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/pjax.js" defer></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hexo-generator-searchdb@1.5.0/dist/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+
+
+  
+  <script data-pjax async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"none","js":{"url":"https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js","integrity":"sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI="}}</script>
+<script src="/js/third-party/math/mathjax.js" defer></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/quicklink@3.0.1/dist/quicklink.umd.js" integrity="sha256-44BednzIpUeQJcY8qtLyarFu0UCCTbgmWOvaoehiFQQ=" crossorigin="anonymous" defer></script>
+  <script class="next-config" data-name="quicklink" type="application/json">{"enable":true,"home":false,"archive":false,"delay":true,"timeout":3000,"priority":true,"ignores":null,"url":"https://arthur-delacroix.github.io/2026/12/04/Csharp/MessagePipe%EF%BC%9A%E9%AB%98%E6%80%A7%E8%83%BD.NET%E4%BA%8B%E4%BB%B6%E8%81%9A%E5%90%88%E4%B8%8E%E6%B6%88%E6%81%AF%E6%80%BB%E7%BA%BF/"}</script>
+  <script src="/js/third-party/quicklink.js" defer></script>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Arthur's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">56</span></a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">11</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">152</span></a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%AF%A6%E7%BB%86%E5%86%85%E5%AE%B9"><span class="nav-number">1.</span> <span class="nav-text">详细内容</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E4%BA%8B%E4%BB%B6%E8%81%9A%E5%90%88%E5%99%A8-%E6%B6%88%E6%81%AF%E6%80%BB%E7%BA%BF%EF%BC%9A%E8%A7%A3%E5%86%B3%E5%AF%B9%E8%B1%A1%E9%97%B4%E8%A7%A3%E8%80%A6%E9%80%9A%E4%BF%A1"><span class="nav-number">1.1.</span> <span class="nav-text">一、事件聚合器 &#x2F; 消息总线：解决对象间解耦通信</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E5%9F%BA%E7%A1%80-Pub-Sub%EF%BC%9AIPublisher-lt-T-gt-%E4%B8%8E-ISubscriber-lt-T-gt"><span class="nav-number">1.2.</span> <span class="nav-text">二、基础 Pub&#x2F;Sub：IPublisher&lt;T&gt; 与 ISubscriber&lt;T&gt;</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E5%BC%82%E6%AD%A5-Pub-Sub%EF%BC%9AIAsyncPublisher%E3%80%81%E6%89%A7%E8%A1%8C%E7%AD%96%E7%95%A5%E4%B8%8E%E5%8F%96%E6%B6%88"><span class="nav-number">1.3.</span> <span class="nav-text">三、异步 Pub&#x2F;Sub：IAsyncPublisher、执行策略与取消</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%9B%E3%80%81Mediator%EF%BC%88%E4%B8%80%E9%97%AE%E4%B8%80%E7%AD%94%EF%BC%89%EF%BC%9AIRequestHandler-lt-TRequest-TResponse-gt"><span class="nav-number">1.4.</span> <span class="nav-text">四、Mediator（一问一答）：IRequestHandler&lt;TRequest, TResponse&gt;</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E4%B8%80%E9%97%AE%E5%A4%9A%E7%AD%94%EF%BC%9AIRequestAllHandler-%E4%B8%8E%E6%83%B0%E6%80%A7%E8%B0%83%E7%94%A8"><span class="nav-number">1.5.</span> <span class="nav-text">五、一问多答：IRequestAllHandler 与惰性调用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E3%80%81Filter%EF%BC%88AOP%EF%BC%89%E3%80%81%E7%BC%93%E5%86%B2%E5%8F%91%E5%B8%83%E4%B8%8E%E5%88%86%E5%B8%83%E5%BC%8F%E6%89%A9%E5%B1%95"><span class="nav-number">1.6.</span> <span class="nav-text">六、生命周期、Filter（AOP）、缓冲发布与分布式扩展</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%AF%E5%A4%8D%E7%94%A8%E8%A6%81%E7%82%B9"><span class="nav-number">2.</span> <span class="nav-text">可复用要点</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Arthur Delacroix"
+      src="/images/avatar.gif">
+  <p class="site-author-name" itemprop="name">Arthur Delacroix</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">152</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">11</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">56</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/Arthur-Delacroix/arthur-delacroix.github.io" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;Arthur-Delacroix&#x2F;arthur-delacroix.github.io" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://space.bilibili.com/7176171" title="BiliBili → https:&#x2F;&#x2F;space.bilibili.com&#x2F;7176171" rel="noopener me" target="_blank"><i class="fas fa-play-circle fa-fw"></i></a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://arthur-delacroix.github.io/2026/12/04/Csharp/MessagePipe%EF%BC%9A%E9%AB%98%E6%80%A7%E8%83%BD.NET%E4%BA%8B%E4%BB%B6%E8%81%9A%E5%90%88%E4%B8%8E%E6%B6%88%E6%81%AF%E6%80%BB%E7%BA%BF/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Arthur Delacroix">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="MessagePipe：高性能.NET事件聚合与消息总线 | Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          MessagePipe：高性能.NET事件聚合与消息总线
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-04 12:54:40" itemprop="dateCreated datePublished" datetime="2026-12-04T12:54:40+00:00">2026-12-04</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/" itemprop="url" rel="index"><span itemprop="name">CSharp</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/DotNet/" itemprop="url" rel="index"><span itemprop="name">DotNet</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>10k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>9 分钟</span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="详细内容"><a href="#详细内容" class="headerlink" title="详细内容"></a>详细内容</h2><h3 id="一、事件聚合器-消息总线：解决对象间解耦通信"><a href="#一、事件聚合器-消息总线：解决对象间解耦通信" class="headerlink" title="一、事件聚合器 / 消息总线：解决对象间解耦通信"></a>一、事件聚合器 / 消息总线：解决对象间解耦通信</h3><ul>
+<li><strong>问题陈述</strong>：不同对象要通信，传引用要层层注入、用单例又引入全局耦合与生命周期管理难题，怎么办？</li>
+<li><strong>机制</strong>：Event Aggregator / Message Bus / Messenger 是同一个概念的不同叫法——一个负责收发消息的中枢，让发布者与订阅者互不持有引用。生态中常见实现：后端 <code>MediatR</code>（CQRS 中介者）、Prism <code>IEventAggregator</code>、CommunityToolkit.Mvvm <code>WeakReferenceMessenger</code>、ReactiveUI <code>MessageBus</code>。本视频介绍的 <strong>MessagePipe</strong> 来自 Cysharp（ZString、UniTask、R3、ObservableCollections 的作者团队），以极致性能和功能完备著称。</li>
+<li><strong>与 CommunityToolkit 的关键差别</strong>：CT 的 <code>WeakReferenceMessenger.Default</code> 是<strong>一个单例对象</strong>处理所有消息，注入 <code>IMessenger</code> 即可；MessagePipe 则按「消息类型 + 通道」为每类消息生成<strong>独立的 Publisher / Subscriber 服务</strong>，因此需要借助 DI 容器自动批量注册（几乎无法脱离 DI 使用；<code>AddMessagePipe()</code> 依赖 <code>IServiceCollection</code>，故不适用于无 ServiceCollection 的容器如 JB）。</li>
+<li><strong>完整示例代码（DI 注册对比）</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> Microsoft.Extensions.DependencyInjection;</span><br><span class="line"><span class="keyword">using</span> CommunityToolkit.Mvvm.Messaging;</span><br><span class="line"><span class="keyword">using</span> MessagePipe;</span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> services = <span class="keyword">new</span> ServiceCollection();</span><br><span class="line"></span><br><span class="line"><span class="comment">// CT：一个单例即可</span></span><br><span class="line">services.AddSingleton&lt;IMessenger&gt;(WeakReferenceMessenger.Default);</span><br><span class="line"></span><br><span class="line"><span class="comment">// MessagePipe：扫描并自动注册所有消息通道对应的 Publisher/Subscriber/Handler</span></span><br><span class="line">services.AddMessagePipe();</span><br><span class="line">services.AddTransient&lt;BasicPubViewModel&gt;();</span><br><span class="line">services.AddTransient&lt;BasicSubViewModel&gt;();</span><br><span class="line"></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">var</span> provider = services.BuildServiceProvider();</span><br><span class="line"><span class="keyword">var</span> window = provider.GetRequiredService&lt;MainWindow&gt;();</span><br><span class="line">window.Show();</span><br></pre></td></tr></table></figure>
+
+<h3 id="二、基础-Pub-Sub：IPublisher-lt-T-gt-与-ISubscriber-lt-T-gt"><a href="#二、基础-Pub-Sub：IPublisher-lt-T-gt-与-ISubscriber-lt-T-gt" class="headerlink" title="二、基础 Pub/Sub：IPublisher&lt;T&gt; 与 ISubscriber&lt;T&gt;"></a>二、基础 Pub/Sub：<code>IPublisher&lt;T&gt;</code> 与 <code>ISubscriber&lt;T&gt;</code></h3><ul>
+<li><strong>问题陈述</strong>：如何发布一条消息并让多个订阅者同时收到？为什么建议定义专用消息类型而不是直接用 <code>string</code> / <code>int</code>？</li>
+<li><strong>机制</strong>：<ul>
+<li>发布方注入 <code>IPublisher&lt;TMessage&gt;</code>，调用 <code>Publish(new TMessage(...))</code>；</li>
+<li>订阅方注入 <code>ISubscriber&lt;TMessage&gt;</code>，调用 <code>Subscribe(m =&gt; ...)</code>，返回 <code>IDisposable</code>；</li>
+<li>多个订阅者注入的是<strong>同一个服务实例</strong>，因此一次发布所有订阅者都能收到；</li>
+<li>建议用 <code>record PlainTextMessage(string Content)</code> 等专用类型，避免不同业务都用 <code>string</code> 造成语义混淆；</li>
+<li>可用泛型通道 <code>IPublisher&lt;TChannel, TMessage&gt;</code> / <code>ISubscriber&lt;TChannel, TMessage&gt;</code>（channel 也叫 key / token）给同类消息分频道。</li>
+<li><strong>默认强引用</strong>：与 CT 的弱引用不同，MessagePipe 的订阅是强引用，必须保存 <code>IDisposable</code> 并在对象销毁时释放，否则订阅者无法被 GC。</li>
+</ul>
+</li>
+<li><strong>完整示例代码（专用消息类型 + 通道 + 多订阅者）</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">public</span> <span class="keyword">record</span> <span class="title">PlainTextMessage</span>(<span class="params"><span class="built_in">string</span> Content</span>)</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">sealed</span> <span class="keyword">class</span> <span class="title">PublisherViewModel</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">readonly</span> IPublisher&lt;<span class="built_in">string</span>, PlainTextMessage&gt; _publisher;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">PublisherViewModel</span>(<span class="params">IPublisher&lt;<span class="built_in">string</span>, PlainTextMessage&gt; publisher</span>)</span></span><br><span class="line">        =&gt; _publisher = publisher;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Publish</span>(<span class="params"><span class="built_in">string</span> text</span>)</span></span><br><span class="line">        =&gt; _publisher.Publish(<span class="string">&quot;basic&quot;</span>, <span class="keyword">new</span> PlainTextMessage(text));</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">sealed</span> <span class="keyword">class</span> <span class="title">SubscriberViewModel</span> : <span class="title">IDisposable</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">readonly</span> IDisposable _subscription;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> ReceivedMessage &#123; <span class="keyword">get</span>; <span class="keyword">private</span> <span class="keyword">set</span>; &#125; = <span class="string">&quot;&quot;</span>;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">SubscriberViewModel</span>(<span class="params">ISubscriber&lt;<span class="built_in">string</span>, PlainTextMessage&gt; subscriber</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        _subscription = subscriber.Subscribe(<span class="string">&quot;basic&quot;</span>, m =&gt; ReceivedMessage = m.Content);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Dispose</span>()</span> =&gt; _subscription.Dispose();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="三、异步-Pub-Sub：IAsyncPublisher、执行策略与取消"><a href="#三、异步-Pub-Sub：IAsyncPublisher、执行策略与取消" class="headerlink" title="三、异步 Pub/Sub：IAsyncPublisher、执行策略与取消"></a>三、异步 Pub/Sub：<code>IAsyncPublisher</code>、执行策略与取消</h3><ul>
+<li><strong>问题陈述</strong>：订阅者要做耗时异步工作时，多个订阅者是并发执行还是依次执行？如何取消？</li>
+<li><strong>机制</strong>：<ul>
+<li>异步版使用 <code>IAsyncPublisher&lt;T&gt;</code> / <code>IAsyncSubscriber&lt;T&gt;</code>（<code>IAsyncSubscriber</code> 的 handler 签名返回 <strong><code>ValueTask</code></strong> 而非 <code>Task</code>，体现对性能的极致追求）；</li>
+<li><code>PublishAsync(message, AsyncPublishStrategy.Parallel, cancellationToken)</code>：<ul>
+<li>**<code>Parallel</code>**（默认）：所有订阅者同时开始，总耗时 = 最长订阅者耗时；</li>
+<li>**<code>Sequential</code>**：按注册顺序逐个等待完成，总耗时 = 各订阅者耗时之和；前一个完成才轮到后一个；</li>
+</ul>
+</li>
+<li><code>CancellationToken</code> 可取消整次发布（Parallel 下全部取消；Sequential 下只取消尚未执行/正在执行的后续项）；</li>
+<li>可在 <code>MessagePipeOptions</code> 中通过 <code>DefaultAsyncPublishStrategy</code> 设置全局默认策略。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">sealed</span> <span class="keyword">class</span> <span class="title">AsyncPubViewModel</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">readonly</span> IAsyncPublisher&lt;PlainTextMessage&gt; _publisher;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">AsyncPubViewModel</span>(<span class="params">IAsyncPublisher&lt;PlainTextMessage&gt; publisher</span>)</span></span><br><span class="line">        =&gt; _publisher = publisher;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">async</span> ValueTask <span class="title">PublishAsync</span>(<span class="params"><span class="built_in">string</span> text, CancellationToken ct</span>)</span></span><br><span class="line">        =&gt; <span class="keyword">await</span> _publisher.PublishAsync(</span><br><span class="line">            <span class="keyword">new</span> PlainTextMessage(text),</span><br><span class="line">            AsyncPublishStrategy.Parallel,   <span class="comment">// 或 Sequential</span></span><br><span class="line">            ct);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">sealed</span> <span class="keyword">class</span> <span class="title">AsyncSubViewModel</span> : <span class="title">IDisposable</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">readonly</span> IDisposable _subscription;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Status &#123; <span class="keyword">get</span>; <span class="keyword">private</span> <span class="keyword">set</span>; &#125; = <span class="string">&quot;&quot;</span>;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> ReceivedMessage &#123; <span class="keyword">get</span>; <span class="keyword">private</span> <span class="keyword">set</span>; &#125; = <span class="string">&quot;&quot;</span>;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">AsyncSubViewModel</span>(<span class="params"></span></span></span><br><span class="line"><span class="params"><span class="function">        IAsyncSubscriber&lt;PlainTextMessage&gt; subscriber, <span class="built_in">int</span> delayMs</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        _subscription = subscriber.Subscribe(<span class="keyword">async</span> (message, ct) =&gt;</span><br><span class="line">        &#123;</span><br><span class="line">            Status = <span class="string">&quot;Working&quot;</span>;</span><br><span class="line">            <span class="keyword">try</span></span><br><span class="line">            &#123;</span><br><span class="line">                <span class="keyword">await</span> Task.Delay(delayMs, ct);</span><br><span class="line">                ReceivedMessage = message.Content;</span><br><span class="line">                Status = <span class="string">&quot;Completed&quot;</span>;</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="keyword">catch</span> (OperationCanceledException) &#123; Status = <span class="string">&quot;Canceled&quot;</span>; &#125;</span><br><span class="line">        &#125;);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Dispose</span>()</span> =&gt; _subscription.Dispose();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="四、Mediator（一问一答）：IRequestHandler-lt-TRequest-TResponse-gt"><a href="#四、Mediator（一问一答）：IRequestHandler-lt-TRequest-TResponse-gt" class="headerlink" title="四、Mediator（一问一答）：IRequestHandler&lt;TRequest, TResponse&gt;"></a>四、Mediator（一问一答）：<code>IRequestHandler&lt;TRequest, TResponse&gt;</code></h3><ul>
+<li><strong>问题陈述</strong>：发布者需要从处理者拿到一个返回结果（如「根据名字生成问候语」），怎么实现请求—响应模式？</li>
+<li><strong>机制</strong>：<ul>
+<li>定义 <code>record GreetRequest(string Name)</code> 与 <code>record GreetResponse(string Greeting)</code>；</li>
+<li>处理器实现 <code>IRequestHandler&lt;GreetRequest, GreetResponse&gt;</code>，在 <code>Invoke(GreetRequest request)</code> 中返回 <code>GreetResponse</code>；异步版实现 <code>IAsyncRequestHandler&lt;TRequest, TResponse&gt;</code>（<code>ValueTask&lt;TResponse&gt;</code>）；</li>
+<li>调用方<strong>应注入接口 <code>IRequestHandler&lt;GreetRequest, GreetResponse&gt;</code></strong> 而非具体 <code>GreetHandler</code>，从而解耦实现；</li>
+<li><code>AddMessagePipe()</code> 的 <code>MessagePipeOptions.EnableAutoRegistration</code> **默认 <code>true</code>**，会自动发现并注册所有 Handler，通常无需手写 <code>AddSingleton&lt;GreetHandler&gt;()</code>；若关闭自动注册则需手工注册，或报「找不到服务」。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">public</span> <span class="keyword">record</span> <span class="title">GreetRequest</span>(<span class="params"><span class="built_in">string</span> Name</span>)</span>;</span><br><span class="line"><span class="function"><span class="keyword">public</span> <span class="keyword">record</span> <span class="title">GreetResponse</span>(<span class="params"><span class="built_in">string</span> Greeting</span>)</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">sealed</span> <span class="keyword">class</span> <span class="title">GreetHandler</span> : <span class="title">IRequestHandler</span>&lt;<span class="title">GreetRequest</span>, <span class="title">GreetResponse</span>&gt;</span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> GreetResponse <span class="title">Invoke</span>(<span class="params">GreetRequest request</span>)</span></span><br><span class="line">        =&gt; <span class="keyword">new</span>(<span class="string">$&quot;Hello <span class="subst">&#123;request.Name&#125;</span>&quot;</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">sealed</span> <span class="keyword">class</span> <span class="title">GreetViewModel</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">readonly</span> IRequestHandler&lt;GreetRequest, GreetResponse&gt; _handler;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> GreetResult &#123; <span class="keyword">get</span>; <span class="keyword">private</span> <span class="keyword">set</span>; &#125; = <span class="string">&quot;&quot;</span>;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">GreetViewModel</span>(<span class="params">IRequestHandler&lt;GreetRequest, GreetResponse&gt; handler</span>)</span></span><br><span class="line">        =&gt; _handler = handler;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Greet</span>(<span class="params"><span class="built_in">string</span> name</span>)</span></span><br><span class="line">        =&gt; GreetResult = _handler.Invoke(<span class="keyword">new</span> GreetRequest(name)).Greeting;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 异步请求（模拟耗时计算，支持取消）</span></span><br><span class="line"><span class="function"><span class="keyword">public</span> <span class="keyword">record</span> <span class="title">CalculateRequest</span>(<span class="params"><span class="built_in">int</span> X, <span class="built_in">int</span> Y</span>)</span>;</span><br><span class="line"><span class="function"><span class="keyword">public</span> <span class="keyword">record</span> <span class="title">CalculateResponse</span>(<span class="params"><span class="built_in">int</span> Result</span>)</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">sealed</span> <span class="keyword">class</span> <span class="title">CalculateHandler</span> : <span class="title">IAsyncRequestHandler</span>&lt;<span class="title">CalculateRequest</span>, <span class="title">CalculateResponse</span>&gt;</span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">async</span> ValueTask&lt;CalculateResponse&gt; <span class="title">InvokeAsync</span>(<span class="params">CalculateRequest r, CancellationToken ct</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">await</span> Task.Delay(<span class="number">1000</span>, ct);</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> CalculateResponse(r.X + r.Y);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="五、一问多答：IRequestAllHandler-与惰性调用"><a href="#五、一问多答：IRequestAllHandler-与惰性调用" class="headerlink" title="五、一问多答：IRequestAllHandler 与惰性调用"></a>五、一问多答：<code>IRequestAllHandler</code> 与惰性调用</h3><ul>
+<li><strong>问题陈述</strong>：同一个请求需要多个 Handler 各自给出答复（如插件式校验器），如何一次性拿到全部结果或按需逐个执行？</li>
+<li><strong>机制</strong>：多个类实现<strong>完全相同</strong>的 <code>IRequestHandler&lt;TRequest, TResponse&gt;</code> 接口并自动注册；调用方注入 <code>IRequestAllHandler&lt;TRequest, TResponse&gt;</code>：<ul>
+<li><code>InvokeAll(request)</code>：立即执行所有 Handler，返回 <code>TResponse[]</code>；</li>
+<li><code>InvokeAllLazy(request)</code>：返回 <code>IEnumerable&lt;TResponse&gt;</code>，真正迭代时才逐个执行；异步版 <code>IAsyncRequestAllHandler.InvokeAllLazyAsync</code> 返回 <code>IAsyncEnumerable&lt;TResponse&gt;</code>，可配合 <code>await foreach</code> 逐个消费，避免一次性阻塞。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">public</span> <span class="keyword">record</span> <span class="title">ValidateRequest</span>(<span class="params"><span class="built_in">string</span> Text</span>)</span>;</span><br><span class="line"><span class="function"><span class="keyword">public</span> <span class="keyword">record</span> <span class="title">ValidateResponse</span>(<span class="params"><span class="built_in">bool</span> Ok, <span class="built_in">string</span> RuleName</span>)</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">sealed</span> <span class="keyword">class</span> <span class="title">LengthValidator</span> : <span class="title">IRequestHandler</span>&lt;<span class="title">ValidateRequest</span>, <span class="title">ValidateResponse</span>&gt;</span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> ValidateResponse <span class="title">Invoke</span>(<span class="params">ValidateRequest r</span>)</span></span><br><span class="line">        =&gt; <span class="keyword">new</span>(r.Text.Length &gt; <span class="number">0</span>, <span class="string">&quot;非空校验&quot;</span>);</span><br><span class="line">&#125;</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">sealed</span> <span class="keyword">class</span> <span class="title">FormatValidator</span> : <span class="title">IRequestHandler</span>&lt;<span class="title">ValidateRequest</span>, <span class="title">ValidateResponse</span>&gt;</span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> ValidateResponse <span class="title">Invoke</span>(<span class="params">ValidateRequest r</span>)</span></span><br><span class="line">        =&gt; <span class="keyword">new</span>(!r.Text.Contains(<span class="string">&#x27; &#x27;</span>), <span class="string">&quot;无空格校验&quot;</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">sealed</span> <span class="keyword">class</span> <span class="title">ValidationService</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">readonly</span> IRequestAllHandler&lt;ValidateRequest, ValidateResponse&gt; _all;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">ValidationService</span>(<span class="params">IRequestAllHandler&lt;ValidateRequest, ValidateResponse&gt; all</span>)</span></span><br><span class="line">        =&gt; _all = all;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> ValidateResponse[] <span class="title">ValidateNow</span>(<span class="params"><span class="built_in">string</span> text</span>)</span></span><br><span class="line">        =&gt; _all.InvokeAll(<span class="keyword">new</span> ValidateRequest(text));      <span class="comment">// 立即全部执行</span></span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> IEnumerable&lt;ValidateResponse&gt; <span class="title">ValidateLazily</span>(<span class="params"><span class="built_in">string</span> text</span>)</span></span><br><span class="line">        =&gt; _all.InvokeAllLazy(<span class="keyword">new</span> ValidateRequest(text));   <span class="comment">// 迭代时才执行</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="六、生命周期、Filter（AOP）、缓冲发布与分布式扩展"><a href="#六、生命周期、Filter（AOP）、缓冲发布与分布式扩展" class="headerlink" title="六、生命周期、Filter（AOP）、缓冲发布与分布式扩展"></a>六、生命周期、Filter（AOP）、缓冲发布与分布式扩展</h3><ul>
+<li><strong>机制与要点</strong>：<ul>
+<li><strong>生命周期配置</strong>：<code>MessagePipeOptions</code> 中 <code>InstanceLifetime</code> 默认 Singleton（Pub/Sub 服务），<code>RequestHandlerLifetime</code> 默认 <strong>Scoped</strong>（面向 ASP.NET Core 每请求作用域；桌面应用可改为 <code>InstanceLifetime.Singleton</code>）；</li>
+<li><strong>Filter / AOP</strong>：实现 <code>MessageFilter&lt;...&gt;</code> 并调用 <code>await next()</code>；可在调用前后记录日志、阻断消息传播、统一 <code>try/catch</code> 异常处理；既可 <code>AddGlobalFilter</code> 全局注册，也可在单次 <code>Subscribe</code> / <code>Invoke</code> 时局部传入；</li>
+<li><strong><code>IBufferedPublisher</code> / <code>IBufferedSubscriber</code>**：类似 Rx 的 <code>BehaviorSubject</code>——普通发布是「错过即收不到」，缓冲发布让</strong>后订阅者也能立刻收到最新一条消息**；</li>
+<li>**<code>DisposableBag</code>**：强引用订阅多时，用 <code>DisposableBag.CreateBuilder()</code> + <code>subscription.AddTo(builder)</code> + <code>builder.Build()</code> 统一管理多个 <code>IDisposable</code>，在 <code>Dispose()</code> 中一次释放，嵌套 ViewModel 也可层层汇入；</li>
+<li><strong>分布式 / 跨进程</strong>：<code>MessagePipe.Redis</code> 提供分布式 Pub/Sub，另有 InterProcess Pub/Sub 支持跨进程通信。</li>
+</ul>
+</li>
+<li><strong>完整示例代码（Options、Filter、BufferedPublisher、DisposableBag）</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br></pre></td><td class="code"><pre><span class="line">services.AddMessagePipe(options =&gt;</span><br><span class="line">&#123;</span><br><span class="line">    options.EnableAutoRegistration = <span class="literal">true</span>;                  <span class="comment">// 默认 true</span></span><br><span class="line">    options.InstanceLifetime = InstanceLifetime.Singleton;   <span class="comment">// Pub/Sub 服务</span></span><br><span class="line">    options.RequestHandlerLifetime = InstanceLifetime.Scoped;<span class="comment">// Handler 默认 Scoped</span></span><br><span class="line">    options.DefaultAsyncPublishStrategy = AsyncPublishStrategy.Parallel;</span><br><span class="line">    options.AddGlobalRequestHandlerFilter(<span class="keyword">typeof</span>(LoggingFilter&lt;&gt;));</span><br><span class="line">&#125;);</span><br><span class="line"></span><br><span class="line"><span class="comment">// Filter 示例：日志 + 异常拦截 + 可阻断传播</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">sealed</span> <span class="keyword">class</span> <span class="title">LoggingFilter</span>&lt;<span class="title">TRequest</span>, <span class="title">TResponse</span>&gt;</span><br><span class="line">    : <span class="title">MessageFilter</span>&lt;<span class="title">TRequest</span>, <span class="title">TResponse</span>&gt;</span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">protected</span> <span class="keyword">override</span> <span class="keyword">async</span> ValueTask&lt;TResponse&gt; <span class="title">InvokeAsync</span>(<span class="params"></span></span></span><br><span class="line"><span class="params"><span class="function">        TRequest request, CancellationToken ct,</span></span></span><br><span class="line"><span class="params"><span class="function">        MessageHandler&lt;TRequest, TResponse&gt; next</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        Debug.WriteLine(<span class="string">$&quot;Before: <span class="subst">&#123;<span class="keyword">typeof</span>(TRequest).Name&#125;</span>&quot;</span>);</span><br><span class="line">        <span class="keyword">try</span> &#123; <span class="keyword">return</span> <span class="keyword">await</span> next(request, ct); &#125;</span><br><span class="line">        <span class="keyword">catch</span> (Exception ex) &#123; Debug.WriteLine(ex); <span class="keyword">throw</span>; &#125;</span><br><span class="line">        <span class="keyword">finally</span> &#123; Debug.WriteLine(<span class="string">$&quot;After: <span class="subst">&#123;<span class="keyword">typeof</span>(TRequest).Name&#125;</span>&quot;</span>); &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// Buffered：后订阅者也能拿到最新消息</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">sealed</span> <span class="keyword">class</span> <span class="title">StateViewModel</span> : <span class="title">IDisposable</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">readonly</span> DisposableBag _bag;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Latest &#123; <span class="keyword">get</span>; <span class="keyword">private</span> <span class="keyword">set</span>; &#125; = <span class="string">&quot;&quot;</span>;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">StateViewModel</span>(<span class="params"></span></span></span><br><span class="line"><span class="params"><span class="function">        IBufferedSubscriber&lt;PlainTextMessage&gt; subscriber,</span></span></span><br><span class="line"><span class="params"><span class="function">        IBufferedPublisher&lt;PlainTextMessage&gt; publisher</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">var</span> builder = DisposableBag.CreateBuilder();</span><br><span class="line">        subscriber.Subscribe(m =&gt; Latest = m.Content).AddTo(builder);</span><br><span class="line">        publisher.Publish(<span class="keyword">new</span> PlainTextMessage(<span class="string">&quot;初始状态&quot;</span>));  <span class="comment">// 之后订阅者仍能收到最新值</span></span><br><span class="line">        _bag = builder.Build();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Dispose</span>()</span> =&gt; _bag.Dispose();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="可复用要点"><a href="#可复用要点" class="headerlink" title="可复用要点"></a>可复用要点</h2><ol>
+<li>MessagePipe 是 Cysharp 出品的高性能事件聚合 / 消息总线，覆盖同步与异步 Pub/Sub、Mediator 一问一答、一问多答、Filter/AOP 与分布式扩展，几乎必须配合 DI 容器（默认 <code>AddMessagePipe()</code> 自动注册）。</li>
+<li>Pub/Sub 用 <code>IPublisher&lt;T&gt;</code> / <code>ISubscriber&lt;T&gt;</code>（异步为 <code>IAsyncPublisher</code> / <code>IAsyncSubscriber</code>，返回 <code>ValueTask</code>）；推荐自定义消息 <code>record</code> 并用 channel 泛型区分频道，多订阅者共享同一服务实例。</li>
+<li>异步发布可选 <code>Parallel</code>（并发，取最长耗时）或 <code>Sequential</code>（逐个等待），配合 <code>CancellationToken</code> 取消；订阅默认<strong>强引用</strong>，务必保存返回的 <code>IDisposable</code>，多个订阅用 <code>DisposableBag</code> 统一释放。</li>
+<li>Mediator 用 <code>IRequestHandler&lt;TReq,TResp&gt;</code> / <code>IAsyncRequestHandler</code>（Handler 默认 <code>EnableAutoRegistration = true</code> 自动注册，调用方依赖接口）；一问多答用 <code>IRequestAllHandler.InvokeAll / InvokeAllLazy</code>；<code>IBufferedPublisher/Subscriber</code> 提供 BehaviorSubject 式的最新消息回放。</li>
+</ol>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/CSharp/" rel="tag"># CSharp</a>
+              <a href="/tags/DotNet/" rel="tag"># DotNet</a>
+              <a href="/tags/MessagePipe/" rel="tag"># MessagePipe</a>
+              <a href="/tags/EventAggregator/" rel="tag"># EventAggregator</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/03/Csharp/%E6%BC%AB%E8%B0%88C#%E5%B8%B8%E8%A7%81%E5%BC%80%E5%8F%91%E5%BC%80%E5%8F%91%E4%B9%A0%E6%83%AF%E5%8F%8A%E5%85%B6%E8%83%8C%E5%90%8E%E7%9A%84%E5%8E%9F%E7%90%86/" rel="prev" title="漫谈C#常见开发开发习惯及其背后的原理">
+                  <i class="fa fa-angle-left"></i> 漫谈C#常见开发开发习惯及其背后的原理
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/05/Csharp/C#%20%E6%B3%A8%E9%87%8A%E7%9A%84%E6%AD%A3%E7%A1%AE%E5%86%99%E6%B3%95/" rel="next" title="C# 注释的正确写法">
+                  C# 注释的正确写法 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">434k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">6:34</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

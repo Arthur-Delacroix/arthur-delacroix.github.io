@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"arthur-delacroix.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.27.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12,"width":300},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"default"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="详细内容一、Rx 的由来与三大核心概念 问题陈述：Reactive Programming（简称 Rx &#x2F; Reactive Extensions）最初由微软在 .NET 上实现，后来扩展到 RxJS、RxJava、RxPY；在 .NET 生态里它显得「冷门」，但 ReactiveUI（Avalonia 早期选用的 MVVM 框架）等就构建在它之上。它到底是什么？ 机制：Rx 的三个核心概念是 O">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Rx.NET响应式编程入门">
+<meta property="og:url" content="https://arthur-delacroix.github.io/2026/12/27/Csharp/Rx.NET%E5%93%8D%E5%BA%94%E5%BC%8F%E7%BC%96%E7%A8%8B%E5%85%A5%E9%97%A8/index.html">
+<meta property="og:site_name" content="Arthur&#39;s Blog">
+<meta property="og:description" content="详细内容一、Rx 的由来与三大核心概念 问题陈述：Reactive Programming（简称 Rx &#x2F; Reactive Extensions）最初由微软在 .NET 上实现，后来扩展到 RxJS、RxJava、RxPY；在 .NET 生态里它显得「冷门」，但 ReactiveUI（Avalonia 早期选用的 MVVM 框架）等就构建在它之上。它到底是什么？ 机制：Rx 的三个核心概念是 O">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-27T09:52:32.000Z">
+<meta property="article:modified_time" content="2026-12-30T07:51:56.949Z">
+<meta property="article:author" content="Arthur Delacroix">
+<meta property="article:tag" content="CSharp">
+<meta property="article:tag" content="DotNet">
+<meta property="article:tag" content="ReactiveProgramming">
+<meta property="article:tag" content="RxNET">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://arthur-delacroix.github.io/2026/12/27/Csharp/Rx.NET%E5%93%8D%E5%BA%94%E5%BC%8F%E7%BC%96%E7%A8%8B%E5%85%A5%E9%97%A8/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://arthur-delacroix.github.io/2026/12/27/Csharp/Rx.NET%E5%93%8D%E5%BA%94%E5%BC%8F%E7%BC%96%E7%A8%8B%E5%85%A5%E9%97%A8/","path":"2026/12/27/Csharp/Rx.NET响应式编程入门/","title":"Rx.NET响应式编程入门"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Rx.NET响应式编程入门 | Arthur's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@next-theme/pjax@0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lozad@1.16.0/dist/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/pjax.js" defer></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hexo-generator-searchdb@1.5.0/dist/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+
+
+  
+  <script data-pjax async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"none","js":{"url":"https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js","integrity":"sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI="}}</script>
+<script src="/js/third-party/math/mathjax.js" defer></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/quicklink@3.0.1/dist/quicklink.umd.js" integrity="sha256-44BednzIpUeQJcY8qtLyarFu0UCCTbgmWOvaoehiFQQ=" crossorigin="anonymous" defer></script>
+  <script class="next-config" data-name="quicklink" type="application/json">{"enable":true,"home":false,"archive":false,"delay":true,"timeout":3000,"priority":true,"ignores":null,"url":"https://arthur-delacroix.github.io/2026/12/27/Csharp/Rx.NET%E5%93%8D%E5%BA%94%E5%BC%8F%E7%BC%96%E7%A8%8B%E5%85%A5%E9%97%A8/"}</script>
+  <script src="/js/third-party/quicklink.js" defer></script>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Arthur's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">56</span></a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">11</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">152</span></a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%AF%A6%E7%BB%86%E5%86%85%E5%AE%B9"><span class="nav-number">1.</span> <span class="nav-text">详细内容</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E3%80%81Rx-%E7%9A%84%E7%94%B1%E6%9D%A5%E4%B8%8E%E4%B8%89%E5%A4%A7%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5"><span class="nav-number">1.1.</span> <span class="nav-text">一、Rx 的由来与三大核心概念</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E6%A0%B8%E5%BF%83%E5%BF%83%E6%99%BA%E6%A8%A1%E5%9E%8B%EF%BC%9A%E5%B8%A6%E6%97%B6%E9%97%B4%E7%BB%B4%E5%BA%A6%E7%9A%84%E3%80%8C%E5%BA%8F%E5%88%97%E3%80%8D"><span class="nav-number">1.2.</span> <span class="nav-text">二、核心心智模型：带时间维度的「序列」</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E3%80%81IObservable-lt-T-gt-%E4%B8%8E-IEnumerable-lt-T-gt-%EF%BC%9A%E5%BD%A2%E4%BC%BC%E8%80%8C%E7%A5%9E%E4%B8%8D%E5%90%8C"><span class="nav-number">1.3.</span> <span class="nav-text">三、IObservable&lt;T&gt; 与 IEnumerable&lt;T&gt;：形似而神不同</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E5%BA%8F%E5%88%97%E7%9A%84%E5%88%9B%E5%BB%BA%E4%B8%8E%E5%BC%82%E6%AD%A5%E4%BA%92%E8%BD%AC%EF%BC%88%E5%90%AB-await-Observable-%E7%9A%84%E9%B8%AD%E5%AD%90%E7%B1%BB%E5%9E%8B%EF%BC%89"><span class="nav-number">1.4.</span> <span class="nav-text">四、序列的创建与异步互转（含 await Observable 的鸭子类型）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E5%85%B8%E5%9E%8B-UI-%E5%9C%BA%E6%99%AF%EF%BC%9AReactiveUI-%E6%90%9C%E7%B4%A2%E6%A1%86%E7%9A%84%E5%93%8D%E5%BA%94%E5%BC%8F%E7%AE%A1%E9%81%93"><span class="nav-number">1.5.</span> <span class="nav-text">五、典型 UI 场景：ReactiveUI 搜索框的响应式管道</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E5%AE%9E%E6%88%98%E4%B8%80%EF%BC%9A%E5%80%92%E8%AE%A1%E6%97%B6%E7%9A%84%E5%9B%9B%E7%A7%8D%E5%AE%9E%E7%8E%B0%E4%B8%8E-Zip-%E8%B5%8B%E4%BA%88%E6%97%B6%E9%97%B4"><span class="nav-number">1.6.</span> <span class="nav-text">六、实战一：倒计时的四种实现与 Zip 赋予时间</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%83%E3%80%81%E5%AE%9E%E6%88%98%E4%BA%8C%EF%BC%9A%E6%8A%8A%E6%8C%89%E9%92%AE%E7%82%B9%E5%87%BB%E5%81%9A%E6%88%90%E4%BA%8B%E4%BB%B6%E6%B5%81%EF%BC%88FromEventPattern%E3%80%81Unit%E3%80%81Buffer%E3%80%81Throttle%EF%BC%89"><span class="nav-number">1.7.</span> <span class="nav-text">七、实战二：把按钮点击做成事件流（FromEventPattern、Unit、Buffer、Throttle）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%AB%E3%80%81%E5%AE%9E%E6%88%98%E4%B8%89%EF%BC%9A%E5%BC%82%E6%AD%A5%E4%BB%BB%E5%8A%A1%E9%87%8D%E8%AF%95%E3%80%81%E9%94%99%E8%AF%AF%E6%B3%A8%E5%85%A5%E4%B8%8E-Catch"><span class="nav-number">1.8.</span> <span class="nav-text">八、实战三：异步任务重试、错误注入与 Catch</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B9%9D%E3%80%81%E5%A4%9A%E5%BA%8F%E5%88%97%E7%BB%84%E5%90%88%EF%BC%9AZip%E3%80%81CombineLatest%E3%80%81Merge"><span class="nav-number">1.9.</span> <span class="nav-text">九、多序列组合：Zip、CombineLatest、Merge</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8D%81%E3%80%81%E5%AD%A6%E4%B9%A0%E8%B7%AF%E5%BE%84%E5%BB%BA%E8%AE%AE"><span class="nav-number">1.10.</span> <span class="nav-text">十、学习路径建议</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%AF%E5%A4%8D%E7%94%A8%E8%A6%81%E7%82%B9"><span class="nav-number">2.</span> <span class="nav-text">可复用要点</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Arthur Delacroix"
+      src="/images/avatar.gif">
+  <p class="site-author-name" itemprop="name">Arthur Delacroix</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">152</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">11</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">56</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/Arthur-Delacroix/arthur-delacroix.github.io" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;Arthur-Delacroix&#x2F;arthur-delacroix.github.io" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://space.bilibili.com/7176171" title="BiliBili → https:&#x2F;&#x2F;space.bilibili.com&#x2F;7176171" rel="noopener me" target="_blank"><i class="fas fa-play-circle fa-fw"></i></a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://arthur-delacroix.github.io/2026/12/27/Csharp/Rx.NET%E5%93%8D%E5%BA%94%E5%BC%8F%E7%BC%96%E7%A8%8B%E5%85%A5%E9%97%A8/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Arthur Delacroix">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Rx.NET响应式编程入门 | Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Rx.NET响应式编程入门
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-27 09:52:32" itemprop="dateCreated datePublished" datetime="2026-12-27T09:52:32+00:00">2026-12-27</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/" itemprop="url" rel="index"><span itemprop="name">CSharp</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/DotNet/" itemprop="url" rel="index"><span itemprop="name">DotNet</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>12k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>11 分钟</span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="详细内容"><a href="#详细内容" class="headerlink" title="详细内容"></a>详细内容</h2><h3 id="一、Rx-的由来与三大核心概念"><a href="#一、Rx-的由来与三大核心概念" class="headerlink" title="一、Rx 的由来与三大核心概念"></a>一、Rx 的由来与三大核心概念</h3><ul>
+<li><strong>问题陈述</strong>：Reactive Programming（简称 Rx / Reactive Extensions）最初由微软在 .NET 上实现，后来扩展到 RxJS、RxJava、RxPY；在 .NET 生态里它显得「冷门」，但 ReactiveUI（Avalonia 早期选用的 MVVM 框架）等就构建在它之上。它到底是什么？</li>
+<li><strong>机制</strong>：Rx 的三个核心概念是 <strong>Observable（可观察序列）</strong>、<strong>Observer（观察者）</strong>、<strong>Operator（操作符）</strong>。.NET 标准库 <code>System</code> 命名空间下<strong>原生就有</strong> <code>IObservable&lt;T&gt;</code> 和 <code>IObserver&lt;T&gt;</code> 两个接口：<ul>
+<li><code>IObservable&lt;T&gt;</code> 只有一个方法 <code>IDisposable Subscribe(IObserver&lt;T&gt; observer)</code>——「把观察者注册到序列上」，返回的可释放对象用于取消订阅、避免内存泄漏；</li>
+<li><code>IObserver&lt;T&gt;</code> 有三个回调：<code>OnNext(T value)</code>（收到新数据）、<code>OnError(Exception error)</code>（序列异常终止）、<code>OnCompleted()</code>（序列正常结束）。</li>
+<li>安装 <code>System.Reactive</code> 包后，得到大量实现、扩展方法与 <code>System.Reactive.Linq.Observable</code> 静态工厂，把它与异步编程、LINQ 无缝衔接。</li>
+<li>抽象层次：多线程 → <code>Task</code>/<code>async</code>（对多线程的抽象）→ <strong>Rx（对异步与事件序列的更高层抽象）</strong>。</li>
+</ul>
+</li>
+<li><strong>完整示例代码（原生接口三件套）</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System.Reactive.Disposables;</span><br><span class="line"></span><br><span class="line"><span class="comment">// BCL 原生接口的最小实现：一个推送 1,2,3 后完成的序列</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">sealed</span> <span class="keyword">class</span> <span class="title">NumbersObservable</span> : <span class="title">IObservable</span>&lt;<span class="title">int</span>&gt;</span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> IDisposable <span class="title">Subscribe</span>(<span class="params">IObserver&lt;<span class="built_in">int</span>&gt; observer</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">for</span> (<span class="built_in">int</span> i = <span class="number">1</span>; i &lt;= <span class="number">3</span>; i++) observer.OnNext(i);</span><br><span class="line">        observer.OnCompleted();</span><br><span class="line">        <span class="keyword">return</span> Disposable.Empty;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">sealed</span> <span class="keyword">class</span> <span class="title">PrintObserver</span> : <span class="title">IObserver</span>&lt;<span class="title">int</span>&gt;</span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">OnNext</span>(<span class="params"><span class="built_in">int</span> <span class="keyword">value</span></span>)</span> =&gt; Console.WriteLine(<span class="string">$&quot;Next: <span class="subst">&#123;<span class="keyword">value</span>&#125;</span>&quot;</span>);</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">OnError</span>(<span class="params">Exception error</span>)</span> =&gt; Console.WriteLine(<span class="string">$&quot;Error: <span class="subst">&#123;error.Message&#125;</span>&quot;</span>);</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">OnCompleted</span>()</span> =&gt; Console.WriteLine(<span class="string">&quot;Completed&quot;</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">var</span> subscription = <span class="keyword">new</span> NumbersObservable().Subscribe(<span class="keyword">new</span> PrintObserver());</span><br><span class="line"></span><br><span class="line"><span class="comment">// 更常用：Subscribe 的重载直接传委托</span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">var</span> sub2 = Observable.Range(<span class="number">1</span>, <span class="number">3</span>).Subscribe(</span><br><span class="line">    onNext: x =&gt; Console.WriteLine(x),</span><br><span class="line">    onError: ex =&gt; Console.WriteLine(ex.Message),</span><br><span class="line">    onCompleted: () =&gt; Console.WriteLine(<span class="string">&quot;Done&quot;</span>));</span><br></pre></td></tr></table></figure>
+
+<h3 id="二、核心心智模型：带时间维度的「序列」"><a href="#二、核心心智模型：带时间维度的「序列」" class="headerlink" title="二、核心心智模型：带时间维度的「序列」"></a>二、核心心智模型：带时间维度的「序列」</h3><ul>
+<li><strong>问题陈述</strong>：为什么别把 Rx 的「观察/被观察」直接等同于 <code>INotifyPropertyChanged</code> 或 MVVM 里的 <code>ObservableObject</code>？</li>
+<li><strong>机制</strong>：把 Rx 想象成一条<strong>有序的数据流（序列）</strong>，每个元素不仅携带数据值，还携带<strong>触发时间</strong>以及序列的<strong>完成 / 出错状态</strong>。传统观察者模式（如 <code>INPC</code> 通知属性变化）只关心「变了就更新 UI」，不关心时间轴；Rx 则把「每次变化」建模为序列上的一条带时间戳的数据，因此可以对时间做 <code>Throttle</code>、<code>Buffer</code>、<code>Interval</code>、合并、采样等操作。这也是它无法像 LINQ 那样 <code>Reverse()</code> / <code>OrderBy()</code> 的根本原因——<strong>时间顺序不可打乱</strong>。</li>
+<li><strong>完整示例代码（同一序列，有无时间维度的差异）</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 瞬间发出的 1..20：看起来与 LINQ 一样</span></span><br><span class="line">Observable.Range(<span class="number">1</span>, <span class="number">20</span>).Subscribe(x =&gt; Console.Write(<span class="string">$&quot;<span class="subst">&#123;x&#125;</span> &quot;</span>));</span><br><span class="line"></span><br><span class="line"><span class="comment">// 给序列加上时间：每 0.25 秒发一个，无穷无尽</span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">var</span> sub = Observable.Interval(TimeSpan.FromMilliseconds(<span class="number">250</span>))</span><br><span class="line">    .Take(<span class="number">10</span>)                       <span class="comment">// 只取 10 个，第 10 个后立刻 OnCompleted</span></span><br><span class="line">    .TimeStamp()                    <span class="comment">// 显式取出每条数据附带的时间戳</span></span><br><span class="line">    .Subscribe(ts =&gt; Console.WriteLine(<span class="string">$&quot;<span class="subst">&#123;ts.Value&#125;</span> @ <span class="subst">&#123;ts.Timestamp:HH:mm:ss.fff&#125;</span>&quot;</span>));</span><br><span class="line"></span><br><span class="line"><span class="comment">// 序列不能 Reverse / OrderBy：编译错误</span></span><br><span class="line"><span class="comment">// Observable.Range(1, 5).Reverse();   // 不存在</span></span><br><span class="line"><span class="comment">// Observable.Range(1, 5).OrderBy(x =&gt; x); // 不存在</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="三、IObservable-lt-T-gt-与-IEnumerable-lt-T-gt-：形似而神不同"><a href="#三、IObservable-lt-T-gt-与-IEnumerable-lt-T-gt-：形似而神不同" class="headerlink" title="三、IObservable&lt;T&gt; 与 IEnumerable&lt;T&gt;：形似而神不同"></a>三、<code>IObservable&lt;T&gt;</code> 与 <code>IEnumerable&lt;T&gt;</code>：形似而神不同</h3><ul>
+<li><strong>问题陈述</strong>：<code>Observable.Range(1,20).Where(...).Skip(5).Select(...)</code> 与 LINQ 写法完全一样，能拿 Rx 当 LINQ 的替代品吗？</li>
+<li><strong>机制</strong>：<ul>
+<li>同名方法来自不同扩展类：<code>Enumerable.ToList()</code> 把集合实体化为 <code>List&lt;T&gt;</code>；<code>Observable.ToList()</code> 返回的是 **<code>IObservable&lt;IList&lt;T&gt;&gt;</code>**（序列完成时把全部元素打包成一个列表发出），不是 <code>List&lt;T&gt;</code>。要得到真正的列表需先 <code>ToEnumerable()</code> 再 <code>ToList()</code>；</li>
+<li>Rx 面向「推送」且带时间序，没有 <code>Reverse</code>、<code>OrderBy</code> 等重排操作；</li>
+<li>Rx 底层基于异步与调度，即便瞬间发射，性能也<strong>明显低于</strong> LINQ to Objects；</li>
+<li><strong>必须等序列完成</strong>才能产出结果的操作（如 <code>Sum</code>、<code>ToEnumerable</code>、<code>TakeLast</code>、<code>SkipLast</code>）在无限序列或未结束的定时序列上会一直等待。</li>
+</ul>
+</li>
+<li><strong>完整示例代码（转换与ToList陷阱）</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> query = Observable.Range(<span class="number">1</span>, <span class="number">20</span>)</span><br><span class="line">    .Where(n =&gt; n % <span class="number">2</span> != <span class="number">0</span>)</span><br><span class="line">    .Skip(<span class="number">5</span>)</span><br><span class="line">    .Select(n =&gt; n * n);</span><br><span class="line"></span><br><span class="line">IObservable&lt;IList&lt;<span class="built_in">int</span>&gt;&gt; obsList = query.ToList();       <span class="comment">// Rx 的 ToList：不是真正的 List</span></span><br><span class="line">List&lt;<span class="built_in">int</span>&gt; realList = <span class="keyword">await</span> query.ToEnumerable().ToList(); <span class="comment">// 先转可枚举，再 LINQ ToList</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 双向无缝转换</span></span><br><span class="line">IEnumerable&lt;<span class="built_in">int</span>&gt; source = Enumerable.Range(<span class="number">1</span>, <span class="number">20</span>);</span><br><span class="line">IObservable&lt;<span class="built_in">int</span>&gt; seq = source.ToObservable();</span><br><span class="line"></span><br><span class="line">IEnumerable&lt;<span class="built_in">int</span>&gt; back = Observable.Range(<span class="number">1</span>, <span class="number">20</span>)</span><br><span class="line">    .Where(n =&gt; n % <span class="number">2</span> != <span class="number">0</span>)</span><br><span class="line">    .ToEnumerable();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 带延迟的 yield return 也能转成「一条一条往外蹦」的序列</span></span><br><span class="line"><span class="function"><span class="keyword">static</span> IEnumerable&lt;<span class="built_in">int</span>&gt; <span class="title">SlowValues</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">for</span> (<span class="built_in">int</span> i = <span class="number">1</span>; i &lt;= <span class="number">3</span>; i++)</span><br><span class="line">    &#123;</span><br><span class="line">        Thread.Sleep(<span class="number">500</span>);</span><br><span class="line">        <span class="keyword">yield</span> <span class="keyword">return</span> i;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line">SlowValues().ToObservable().Subscribe(x =&gt; Console.WriteLine(x));</span><br><span class="line"></span><br><span class="line"><span class="comment">// 无限序列上调用 Sum / TakeLast 永远不会产出结果</span></span><br><span class="line"><span class="comment">// Observable.Interval(TimeSpan.FromSeconds(1)).Sum().Dump();</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="四、序列的创建与异步互转（含-await-Observable-的鸭子类型）"><a href="#四、序列的创建与异步互转（含-await-Observable-的鸭子类型）" class="headerlink" title="四、序列的创建与异步互转（含 await Observable 的鸭子类型）"></a>四、序列的创建与异步互转（含 <code>await Observable</code> 的鸭子类型）</h3><ul>
+<li><strong>问题陈述</strong>：Rx 如何与 <code>Task</code>、<code>IAsyncEnumerable&lt;T&gt;</code>、事件互相转换？为什么 <code>IObservable&lt;T&gt;</code> 可以直接 <code>await</code>？</li>
+<li><strong>机制</strong>：<ul>
+<li>创建：<code>Observable.Range / Return / Interval / Timer / Repeat / FromAsync / FromEventPattern / Generate</code>；</li>
+<li><code>IAsyncEnumerable&lt;T&gt;</code>（.NET 7+）需额外安装 <code>System.Linq.Async</code> 才有 <code>ToObservable()</code>；</li>
+<li><strong>Observable → Task</strong>：Rx 为 <code>IObservable&lt;T&gt;</code> 提供了扩展方法 <strong><code>GetAwaiter()</code>**（返回 <code>AsyncSubject</code>-based awaiter），C# 的 <code>await</code> 是鸭子类型——只要有 <code>GetAwaiter()</code> 就能等待，于是 <code>T result = await observable</code> 直接拿到序列</strong>最后一个**值（单值序列即那个值）；也可显式 <code>GetAwaiter().GetResult()</code>。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">static</span> <span class="keyword">async</span> Task&lt;<span class="built_in">int</span>&gt; <span class="title">GetValueAsync</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">await</span> Task.Delay(<span class="number">1000</span>);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">42</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// Task → Observable</span></span><br><span class="line">IObservable&lt;<span class="built_in">int</span>&gt; fromTask = Observable.FromAsync(GetValueAsync);</span><br><span class="line">fromTask.Subscribe(x =&gt; Console.WriteLine(x));     <span class="comment">// 1 秒后输出 42</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// Observable → Task / await（GetAwaiter 鸭子类型）</span></span><br><span class="line">IObservable&lt;<span class="built_in">int</span>&gt; delayed = Observable.Return(<span class="number">42</span>)</span><br><span class="line">    .Delay(TimeSpan.FromSeconds(<span class="number">1</span>));</span><br><span class="line"></span><br><span class="line"><span class="built_in">int</span> result = <span class="keyword">await</span> delayed;                         <span class="comment">// 1 秒后得到 42</span></span><br><span class="line"><span class="built_in">int</span> result2 = delayed.GetAwaiter().GetResult();     <span class="comment">// 等价的阻塞式写法</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// IAsyncEnumerable → Observable（需 System.Linq.Async）</span></span><br><span class="line"><span class="function"><span class="keyword">static</span> <span class="keyword">async</span> IAsyncEnumerable&lt;<span class="built_in">int</span>&gt; <span class="title">GetNumbersAsync</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">for</span> (<span class="built_in">int</span> i = <span class="number">1</span>; i &lt;= <span class="number">3</span>; i++)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">await</span> Task.Delay(<span class="number">1000</span>);</span><br><span class="line">        <span class="keyword">yield</span> <span class="keyword">return</span> i;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line">GetNumbersAsync().ToObservable().Subscribe(Console.WriteLine);</span><br></pre></td></tr></table></figure>
+
+<h3 id="五、典型-UI-场景：ReactiveUI-搜索框的响应式管道"><a href="#五、典型-UI-场景：ReactiveUI-搜索框的响应式管道" class="headerlink" title="五、典型 UI 场景：ReactiveUI 搜索框的响应式管道"></a>五、典型 UI 场景：ReactiveUI 搜索框的响应式管道</h3><ul>
+<li><strong>问题陈述</strong>：用户每敲一个字符就触发一次耗时的候选查询会卡死界面，如何用一条声明式管道解决「防抖、去重、过滤、切回 UI 线程、执行命令」？</li>
+<li><strong>机制</strong>：ReactiveUI 在 Rx 基础上提供 <code>WhenAnyValue</code> 把 <code>INotifyPropertyChanged</code> 属性变化转成 <code>IObservable&lt;string&gt;</code>，然后串接：<ol>
+<li><code>Throttle(TimeSpan.FromSeconds(0.8))</code>——静默 0.8 秒没有新输入才发出（对应 RxJS 文档里的 <strong>Debounce</strong>）；</li>
+<li><code>Select(q =&gt; q.Trim())</code>——投影裁剪；</li>
+<li><code>DistinctUntilChanged()</code>——与上一次相比没有变化就不重复触发（防「输入 A、删掉 A、再输入 A」）；</li>
+<li><code>Where(q =&gt; !string.IsNullOrWhiteSpace(q))</code>——过滤空白；</li>
+<li><code>ObserveOn(RxApp.MainThreadScheduler)</code>——切回 UI 线程，避免跨线程操作控件；</li>
+<li><code>InvokeCommand(Search)</code>——绑定到 ReactiveCommand。</li>
+</ol>
+<ul>
+<li>学习文档时注意命名差异：Rx 官网跨语言文档里的 <code>Debounce</code> 在 .NET 叫 <code>Throttle</code>，<code>Map</code> 在 .NET 叫 <code>Select</code> / <code>Cast</code>，这是因为 .NET 刻意与 LINQ 保持一致。</li>
+</ul>
+</li>
+<li><strong>完整示例代码（等效的 Rx 管道）</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System.Reactive.Linq;</span><br><span class="line"><span class="keyword">using</span> ReactiveUI;</span><br><span class="line"></span><br><span class="line"><span class="comment">// ReactiveUI 风格：属性变化 → 防抖 → 去重 → 过滤 → 回 UI 线程 → 执行命令</span></span><br><span class="line"><span class="keyword">this</span>.WhenAnyValue(x =&gt; x.SearchQuery)</span><br><span class="line">    .Throttle(TimeSpan.FromMilliseconds(<span class="number">800</span>))</span><br><span class="line">    .Select(q =&gt; q.Trim())</span><br><span class="line">    .DistinctUntilChanged()</span><br><span class="line">    .Where(q =&gt; !<span class="built_in">string</span>.IsNullOrWhiteSpace(q))</span><br><span class="line">    .ObserveOn(RxApp.MainThreadScheduler)</span><br><span class="line">    .InvokeCommand(SearchCommand);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 纯 Rx 版本（以 Subject&lt;string&gt; 模拟文本输入流）</span></span><br><span class="line"><span class="keyword">var</span> input = <span class="keyword">new</span> Subject&lt;<span class="built_in">string</span>&gt;();</span><br><span class="line"><span class="keyword">using</span> <span class="keyword">var</span> sub = input</span><br><span class="line">    .Throttle(TimeSpan.FromMilliseconds(<span class="number">800</span>))</span><br><span class="line">    .Select(q =&gt; q.Trim())</span><br><span class="line">    .DistinctUntilChanged()</span><br><span class="line">    .Where(q =&gt; q.Length &gt; <span class="number">0</span>)</span><br><span class="line">    .Subscribe(q =&gt; Console.WriteLine(<span class="string">$&quot;开始搜索: <span class="subst">&#123;q&#125;</span>&quot;</span>));</span><br><span class="line"></span><br><span class="line">input.OnNext(<span class="string">&quot;C&quot;</span>); input.OnNext(<span class="string">&quot;C#&quot;</span>); input.OnNext(<span class="string">&quot;C# &quot;</span>);</span><br><span class="line"><span class="comment">// 停止输入 0.8 秒后只输出一次：开始搜索: C#</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="六、实战一：倒计时的四种实现与-Zip-赋予时间"><a href="#六、实战一：倒计时的四种实现与-Zip-赋予时间" class="headerlink" title="六、实战一：倒计时的四种实现与 Zip 赋予时间"></a>六、实战一：倒计时的四种实现与 <code>Zip</code> 赋予时间</h3><ul>
+<li><strong>问题陈述</strong>：实现 10→0 的倒计时并在结束时提示「爆炸」，可以怎样用不同操作符组合完成？</li>
+<li><strong>机制</strong>：<ol>
+<li>**Interval + Select + Take/TakeWhile + Subscribe(onCompleted)**：从无限定时器映射出 <code>10 - t</code>，用 <code>Take(10)</code> 或 <code>TakeWhile(x =&gt; x &gt; 0)</code> 截断，在 <code>Subscribe</code> 的 <code>onCompleted</code> 回调里输出结束信息；</li>
+<li><strong>Range 瞬间序列 + Zip(Interval)**：<code>Observable.Range(1, 10).Select(x =&gt; 11 - x)</code> 瞬间发射完，用 <code>Zip(Observable.Interval(0.5s), (x, _) =&gt; x)</code> 给它「绑定」上定时器的节奏；<code>Zip</code> 在</strong>较短的序列结束**时结束，因此无限 Interval 也被收束为有限序列；</li>
+<li><strong>LINQ + ToObservable</strong>：<code>Enumerable.Range(1,10).Reverse().ToObservable()</code>（借 LINQ 反转，再转序列）；</li>
+<li><strong>IAsyncEnumerable + ToObservable</strong>：带 <code>await Task.Delay</code> 的异步生成器直接转成序列。</li>
+</ol>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 方案 1：Interval + 映射 + 截断 + onCompleted</span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">var</span> s1 = Observable.Interval(TimeSpan.FromMilliseconds(<span class="number">500</span>))</span><br><span class="line">    .Select(t =&gt; <span class="number">10</span> - (<span class="built_in">int</span>)t)</span><br><span class="line">    .Take(<span class="number">10</span>)                       <span class="comment">// 或 .TakeWhile(x =&gt; x &gt; 0)</span></span><br><span class="line">    .Subscribe(</span><br><span class="line">        onNext: x =&gt; Console.WriteLine(x),</span><br><span class="line">        onCompleted: () =&gt; Console.WriteLine(<span class="string">&quot;BOOM!&quot;</span>));</span><br><span class="line"></span><br><span class="line"><span class="comment">// 方案 2：Zip 把瞬时数字流与定时器节奏配对（取较短者结束）</span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">var</span> s2 = Observable.Range(<span class="number">1</span>, <span class="number">10</span>)</span><br><span class="line">    .Select(x =&gt; <span class="number">11</span> - x)            <span class="comment">// 10,9,...,1</span></span><br><span class="line">    .Zip(Observable.Interval(TimeSpan.FromMilliseconds(<span class="number">500</span>)), (number, _) =&gt; number)</span><br><span class="line">    .Subscribe(x =&gt; Console.WriteLine(x), () =&gt; Console.WriteLine(<span class="string">&quot;BOOM!&quot;</span>));</span><br><span class="line"></span><br><span class="line"><span class="comment">// 方案 3：先在 LINQ 里反转，再转序列</span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">var</span> s3 = Enumerable.Range(<span class="number">1</span>, <span class="number">10</span>).Reverse().ToObservable()</span><br><span class="line">    .Subscribe(x =&gt; Console.WriteLine(x));  <span class="comment">// 瞬间输出 10..1</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 方案 4：异步迭代器 + ToObservable</span></span><br><span class="line"><span class="function"><span class="keyword">static</span> <span class="keyword">async</span> IAsyncEnumerable&lt;<span class="built_in">int</span>&gt; <span class="title">CountdownAsync</span>(<span class="params"><span class="built_in">int</span> start, TimeSpan delay</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">for</span> (<span class="built_in">int</span> i = start; i &gt; <span class="number">0</span>; i--)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">yield</span> <span class="keyword">return</span> i;</span><br><span class="line">        <span class="keyword">await</span> Task.Delay(delay);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"><span class="keyword">using</span> <span class="keyword">var</span> s4 = CountdownAsync(<span class="number">10</span>, TimeSpan.FromMilliseconds(<span class="number">500</span>)).ToObservable()</span><br><span class="line">    .Subscribe(x =&gt; Console.WriteLine(x), () =&gt; Console.WriteLine(<span class="string">&quot;BOOM!&quot;</span>));</span><br></pre></td></tr></table></figure>
+
+<h3 id="七、实战二：把按钮点击做成事件流（FromEventPattern、Unit、Buffer、Throttle）"><a href="#七、实战二：把按钮点击做成事件流（FromEventPattern、Unit、Buffer、Throttle）" class="headerlink" title="七、实战二：把按钮点击做成事件流（FromEventPattern、Unit、Buffer、Throttle）"></a>七、实战二：把按钮点击做成事件流（<code>FromEventPattern</code>、<code>Unit</code>、<code>Buffer</code>、<code>Throttle</code>）</h3><ul>
+<li><strong>问题陈述</strong>：如何检测「用户 1 秒内点击超过 4 次」与「用户超过 2 秒没点击」？同一条点击序列能否被多个观察者独立订阅？</li>
+<li><strong>机制</strong>：<ul>
+<li><code>Observable.FromEventPattern&lt;THandler, TArgs&gt;(add, remove)</code> 把任意 .NET 事件包装为 <code>IObservable&lt;EventPattern&lt;TArgs&gt;&gt;</code>，<code>add</code>/<code>remove</code> 完成订阅与退订（避免引用泄漏）；</li>
+<li>不关心事件参数时用 <code>Select(_ =&gt; Unit.Default)</code>：<code>Unit</code> 是 Rx 提供的「等价于 void」的占位类型，因为 <code>IObservable&lt;T&gt;</code> 必须带泛型；</li>
+<li>**<code>Buffer(TimeSpan.FromSeconds(1))</code>**：按时间窗口把点击打包成 <code>IList&lt;Unit&gt;</code>，筛选 <code>Count &gt;= 4</code> 即「点得太快」；</li>
+<li><strong><code>Throttle(TimeSpan.FromSeconds(2))</code>**：只有在 2 秒内</strong>没有新数据**时才把最后一条发出，即「已有点击且停了 2 秒」；若程序启动后一次都没点，它不会凭空触发，可用 <code>StartWith(Unit.Default)</code> 注入一条初始信号（代价：这条初始信号也会被 <code>Buffer</code> 计入一次点击，可通过携带真实值并过滤，或接受这个小瑕疵）；</li>
+<li><code>Subscribe</code> 返回 <code>IDisposable</code>，同一序列可被多个观察者各自 <code>Subscribe</code>，互不影响。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> button = <span class="keyword">new</span> Button();   <span class="comment">// 任意带 Click 事件的控件</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 事件 → 序列（Unit 忽略事件参数）</span></span><br><span class="line">IObservable&lt;Unit&gt; clicks = Observable.FromEventPattern&lt;EventHandler, EventArgs&gt;(</span><br><span class="line">        h =&gt; button.Click += h,</span><br><span class="line">        h =&gt; button.Click -= h)</span><br><span class="line">    .Select(_ =&gt; Unit.Default);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 观察者 A：1 秒内点击 &gt;= 4 次告警</span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">var</span> tooFast = clicks</span><br><span class="line">    .Buffer(TimeSpan.FromSeconds(<span class="number">1</span>))</span><br><span class="line">    .Where(batch =&gt; batch.Count &gt;= <span class="number">4</span>)</span><br><span class="line">    .Subscribe(batch =&gt; Console.WriteLine(<span class="string">$&quot;1 秒内点了 <span class="subst">&#123;batch.Count&#125;</span> 次，太快了！&quot;</span>));</span><br><span class="line"></span><br><span class="line"><span class="comment">// 观察者 B：停止点击 2 秒后提醒（StartWith 保证启动后即使不点也会触发）</span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">var</span> idle = clicks</span><br><span class="line">    .StartWith(Unit.Default)</span><br><span class="line">    .Throttle(TimeSpan.FromSeconds(<span class="number">2</span>))</span><br><span class="line">    .Subscribe(_ =&gt; Console.WriteLine(<span class="string">&quot;你已经 2 秒没有点击了&quot;</span>));</span><br></pre></td></tr></table></figure>
+
+<h3 id="八、实战三：异步任务重试、错误注入与-Catch"><a href="#八、实战三：异步任务重试、错误注入与-Catch" class="headerlink" title="八、实战三：异步任务重试、错误注入与 Catch"></a>八、实战三：异步任务重试、错误注入与 <code>Catch</code></h3><ul>
+<li><strong>问题陈述</strong>：一个异步方法随机返回 0~99，要求「小于 80 视为失败并重试最多 5 次，全部失败则降级返回默认值」，用传统 async 写循环很啰嗦，Rx 怎么做？</li>
+<li><strong>机制</strong>：<ul>
+<li><code>Observable.FromAsync(GetRandomIntAsync)</code> 把 <code>Task&lt;int&gt;</code> 变为单值序列；</li>
+<li>在 <code>Select</code> 中用 <code>Observable.Throw&lt;int&gt;(new Exception(...))</code> 生成「错误序列」，成功则返回 <code>Observable.Return(number)</code>，此时结果是 <code>IObservable&lt;IObservable&lt;int&gt;&gt;</code>，再用 <strong><code>Switch()</code></strong> 展平为 <code>IObservable&lt;int&gt;</code>（把内层序列合并到外层时间轴）；</li>
+<li>**<code>Retry(5)</code>**：遇到 <code>OnError</code> 自动重新订阅上游，最多 5 次；无参 <code>Retry()</code> 则无限重试直到不报错；</li>
+<li>**<code>Catch(Observable.Return(-1))</code>**：把最终错误转换成一条正常数据（降级值），让订阅走到 <code>OnCompleted</code> 而非 <code>OnError</code>，调用方只需在 <code>OnNext</code> 里分支处理。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">static</span> <span class="keyword">async</span> Task&lt;<span class="built_in">int</span>&gt; <span class="title">GetRandomIntAsync</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">await</span> Task.Delay(<span class="number">750</span>);</span><br><span class="line">    <span class="keyword">return</span> Random.Shared.Next(<span class="number">0</span>, <span class="number">100</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> sw = Stopwatch.StartNew();</span><br><span class="line"></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">var</span> sub = Observable.FromAsync(GetRandomIntAsync)</span><br><span class="line">    .Select(n =&gt; n &lt; <span class="number">80</span></span><br><span class="line">        ? Observable.Throw&lt;<span class="built_in">int</span>&gt;(<span class="keyword">new</span> InvalidOperationException(<span class="string">$&quot;随机数 <span class="subst">&#123;n&#125;</span> 小于 80&quot;</span>))</span><br><span class="line">        : Observable.Return(n))</span><br><span class="line">    .Switch()                  <span class="comment">// 展平 IObservable&lt;IObservable&lt;int&gt;&gt; → IObservable&lt;int&gt;</span></span><br><span class="line">    .Retry(<span class="number">5</span>)                  <span class="comment">// 失败最多重试 5 次；无参则无限重试</span></span><br><span class="line">    .Catch(Observable.Return(<span class="number">-1</span>))   <span class="comment">// 全部失败则降级为 -1，不再触发 OnError</span></span><br><span class="line">    .Subscribe(</span><br><span class="line">        onNext: n =&gt; Console.WriteLine(n == <span class="number">-1</span></span><br><span class="line">            ? <span class="string">$&quot;5 次重试均失败（耗时 <span class="subst">&#123;sw.ElapsedMilliseconds&#125;</span>ms）&quot;</span></span><br><span class="line">            : <span class="string">$&quot;抽到 <span class="subst">&#123;n&#125;</span>（耗时 <span class="subst">&#123;sw.ElapsedMilliseconds&#125;</span>ms）&quot;</span>),</span><br><span class="line">        onError: ex =&gt; Console.WriteLine(ex.Message),</span><br><span class="line">        onCompleted: () =&gt; Console.WriteLine(<span class="string">&quot;完成&quot;</span>));</span><br></pre></td></tr></table></figure>
+
+<h3 id="九、多序列组合：Zip、CombineLatest、Merge"><a href="#九、多序列组合：Zip、CombineLatest、Merge" class="headerlink" title="九、多序列组合：Zip、CombineLatest、Merge"></a>九、多序列组合：<code>Zip</code>、<code>CombineLatest</code>、<code>Merge</code></h3><ul>
+<li><strong>问题陈述</strong>：两条数据流要合并，按什么规则配对？</li>
+<li><strong>机制</strong>（结合 ReactiveX 官方弹珠图）：<ul>
+<li><strong><code>Zip</code>**：按序号一一配对（第 1 个配第 1 个、第 2 个配第 2 个），以</strong>两者都到齐**的时刻发出该组；任一序列结束时整体结束（实战一用它给瞬时序列绑定时间节奏）；</li>
+<li><strong><code>CombineLatest</code>**：任一序列发出新值时，与另一序列的</strong>最新值**组合，适合「两个筛选条件任一变化就重新计算」；</li>
+<li>**<code>Merge</code>**：不配对，任何一条序列发出的每条数据直接汇入输出流，顺序按实际到达时间；另有 <code>Concat</code>（先第一条完整结束再接第二条）、<code>Join</code> 等。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> a = Observable.Interval(TimeSpan.FromSeconds(<span class="number">1</span>)).Select(i =&gt; (<span class="built_in">int</span>)i + <span class="number">1</span>);</span><br><span class="line"><span class="keyword">var</span> b = Observable.Interval(TimeSpan.FromMilliseconds(<span class="number">700</span>)).Select(i =&gt; (<span class="built_in">char</span>)(<span class="string">&#x27;A&#x27;</span> + i));</span><br><span class="line"></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">var</span> zipSub = a.Zip(b, (n, c) =&gt; <span class="string">$&quot;<span class="subst">&#123;n&#125;</span><span class="subst">&#123;c&#125;</span>&quot;</span>).Take(<span class="number">4</span>).Subscribe(Console.WriteLine);</span><br><span class="line"><span class="comment">// 1A, 2B, 3C, 4D</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">var</span> comboSub = a.CombineLatest(b, (n, c) =&gt; <span class="string">$&quot;<span class="subst">&#123;n&#125;</span><span class="subst">&#123;c&#125;</span>&quot;</span>).Take(<span class="number">4</span>).Subscribe(Console.WriteLine);</span><br><span class="line"><span class="comment">// 任一变化即与对方最新值组合</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">var</span> mergeSub = a.Take(<span class="number">2</span>).Merge(b.Take(<span class="number">2</span>)).Subscribe(Console.WriteLine);</span><br><span class="line"><span class="comment">// 直接汇流，不做配对</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="十、学习路径建议"><a href="#十、学习路径建议" class="headerlink" title="十、学习路径建议"></a>十、学习路径建议</h3><ul>
+<li>Rx 操作符极多，不要试图一次背完：先建立「<strong>带时间轴的序列 + 操作符变换 + 订阅消费</strong>」的心智模型，再用到哪个查哪个；</li>
+<li>参考 ReactiveX 官方弹珠图（Marble Diagram）理解 <code>Throttle</code>/<code>Take</code>/<code>Sum</code>/<code>SkipLast</code> 的语义；注意 <code>Debounce</code>→<code>Throttle</code>、<code>Map</code>→<code>Select</code> 的跨语言命名差异；</li>
+<li>掌握 Rx 后再看 ReactiveUI，才能理解 <code>WhenAnyValue</code>、<code>InvokeCommand</code>、<code>ObserveOn</code> 背后的机制，而不只是背几个属性写法。</li>
+</ul>
+<h2 id="可复用要点"><a href="#可复用要点" class="headerlink" title="可复用要点"></a>可复用要点</h2><ol>
+<li>Rx = <code>IObservable&lt;T&gt;</code>（带 <code>Subscribe</code>）+ <code>IObserver&lt;T&gt;</code>（<code>OnNext</code>/<code>OnError</code>/<code>OnCompleted</code>）+ 操作符；.NET 原生就有接口，<code>System.Reactive</code> 提供实现与扩展。</li>
+<li>心智模型是「<strong>带时间与完成/错误状态的序列</strong>」：可 <code>Where</code>/<code>Select</code>/<code>Take</code>，不能 <code>Reverse</code>/<code>OrderBy</code>，性能低于 LINQ；<code>Observable.ToList()</code> 返回的是 <code>IObservable&lt;IList&lt;T&gt;&gt;</code>，需 <code>ToEnumerable()</code> 才能转真列表。</li>
+<li>互转：<code>ToObservable()</code> / <code>FromAsync()</code> / <code>FromEventPattern()</code> / <code>ToEnumerable()</code>；<code>IObservable&lt;T&gt;</code> 因扩展 <code>GetAwaiter()</code> 支持直接 <code>await</code>（鸭子类型，取最后一个值）。</li>
+<li>常用组合拳：UI 防抖用 <code>Throttle</code> + <code>DistinctUntilChanged</code> + <code>ObserveOn</code>；频率检测用 <code>Buffer</code>；静默检测用 <code>Throttle</code> + <code>StartWith(Unit.Default)</code>；异步重试用 <code>Select(Throw/Return)</code> + <code>Switch</code> + <code>Retry</code> + <code>Catch</code>；合并流按语义选 <code>Zip</code> / <code>CombineLatest</code> / <code>Merge</code>。</li>
+</ol>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/CSharp/" rel="tag"># CSharp</a>
+              <a href="/tags/DotNet/" rel="tag"># DotNet</a>
+              <a href="/tags/RxNET/" rel="tag"># RxNET</a>
+              <a href="/tags/ReactiveProgramming/" rel="tag"># ReactiveProgramming</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/26/Csharp/%E5%88%86%E4%BA%AB%E4%B8%80%E4%BA%9BNewtonsoft.Json%E7%9A%84%E5%AE%9E%E7%94%A8%E5%8A%9F%E8%83%BD%E4%B8%8E%E6%8A%80%E5%B7%A7/" rel="prev" title="分享一些Newtonsoft.Json的实用功能与技巧">
+                  <i class="fa fa-angle-left"></i> 分享一些Newtonsoft.Json的实用功能与技巧
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/28/Csharp/%E8%A3%85%E9%A5%B0%E5%99%A8%E6%A8%A1%E5%BC%8F%E5%9C%A8C#%E4%B8%AD%E7%9A%84%E5%AE%9E%E7%8E%B0%E4%B8%8E%E6%8A%80%E5%B7%A7/" rel="next" title="装饰器模式在C#中的实现与技巧">
+                  装饰器模式在C#中的实现与技巧 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">434k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">6:34</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"arthur-delacroix.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.27.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12,"width":300},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"default"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="详细内容一、什么是闭包：方法「包住」了外部变量 问题陈述：局部方法与 lambda 为什么能访问甚至修改声明处所在作用域的变量？ 机制：只要方法引用了外部局部变量，编译器就会在后台生成一个 &lt;&gt;c__DisplayClass（lambda 对应类，局部函数常对应结构体），把被捕获的变量变成该类型的字段，方法则持有这个显示类实例。因此方法「包住」了变量，可以在之后读写它。C# 10 起可">
+<meta property="og:type" content="article">
+<meta property="og:title" content="C#的闭包是怎么一回事">
+<meta property="og:url" content="https://arthur-delacroix.github.io/2026/12/15/Csharp/C#%E7%9A%84%E9%97%AD%E5%8C%85%E6%98%AF%E6%80%8E%E4%B9%88%E4%B8%80%E5%9B%9E%E4%BA%8B/index.html">
+<meta property="og:site_name" content="Arthur&#39;s Blog">
+<meta property="og:description" content="详细内容一、什么是闭包：方法「包住」了外部变量 问题陈述：局部方法与 lambda 为什么能访问甚至修改声明处所在作用域的变量？ 机制：只要方法引用了外部局部变量，编译器就会在后台生成一个 &lt;&gt;c__DisplayClass（lambda 对应类，局部函数常对应结构体），把被捕获的变量变成该类型的字段，方法则持有这个显示类实例。因此方法「包住」了变量，可以在之后读写它。C# 10 起可">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-15T14:03:28.000Z">
+<meta property="article:modified_time" content="2026-12-30T07:51:56.949Z">
+<meta property="article:author" content="Arthur Delacroix">
+<meta property="article:tag" content="CSharp">
+<meta property="article:tag" content="Closure">
+<meta property="article:tag" content="DotNet">
+<meta property="article:tag" content="LINQ">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://arthur-delacroix.github.io/2026/12/15/Csharp/C#%E7%9A%84%E9%97%AD%E5%8C%85%E6%98%AF%E6%80%8E%E4%B9%88%E4%B8%80%E5%9B%9E%E4%BA%8B/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://arthur-delacroix.github.io/2026/12/15/Csharp/C#%E7%9A%84%E9%97%AD%E5%8C%85%E6%98%AF%E6%80%8E%E4%B9%88%E4%B8%80%E5%9B%9E%E4%BA%8B/","path":"2026/12/15/Csharp/C#的闭包是怎么一回事/","title":"C#的闭包是怎么一回事"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>C#的闭包是怎么一回事 | Arthur's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@next-theme/pjax@0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lozad@1.16.0/dist/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/pjax.js" defer></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hexo-generator-searchdb@1.5.0/dist/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+
+
+  
+  <script data-pjax async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"none","js":{"url":"https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js","integrity":"sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI="}}</script>
+<script src="/js/third-party/math/mathjax.js" defer></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/quicklink@3.0.1/dist/quicklink.umd.js" integrity="sha256-44BednzIpUeQJcY8qtLyarFu0UCCTbgmWOvaoehiFQQ=" crossorigin="anonymous" defer></script>
+  <script class="next-config" data-name="quicklink" type="application/json">{"enable":true,"home":false,"archive":false,"delay":true,"timeout":3000,"priority":true,"ignores":null,"url":"https://arthur-delacroix.github.io/2026/12/15/Csharp/C#%E7%9A%84%E9%97%AD%E5%8C%85%E6%98%AF%E6%80%8E%E4%B9%88%E4%B8%80%E5%9B%9E%E4%BA%8B/"}</script>
+  <script src="/js/third-party/quicklink.js" defer></script>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Arthur's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">56</span></a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">11</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">152</span></a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%AF%A6%E7%BB%86%E5%86%85%E5%AE%B9"><span class="nav-number">1.</span> <span class="nav-text">详细内容</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E4%BB%80%E4%B9%88%E6%98%AF%E9%97%AD%E5%8C%85%EF%BC%9A%E6%96%B9%E6%B3%95%E3%80%8C%E5%8C%85%E4%BD%8F%E3%80%8D%E4%BA%86%E5%A4%96%E9%83%A8%E5%8F%98%E9%87%8F"><span class="nav-number">1.1.</span> <span class="nav-text">一、什么是闭包：方法「包住」了外部变量</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E5%B8%B8%E8%A7%81%E5%9C%BA%E6%99%AF%EF%BC%9A%E5%9B%9E%E8%B0%83%E5%87%BD%E6%95%B0%E4%B8%8E%E5%87%BD%E6%95%B0%E5%B7%A5%E5%8E%82"><span class="nav-number">1.2.</span> <span class="nav-text">二、常见场景：回调函数与函数工厂</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E3%80%81static-%E5%B1%80%E9%83%A8%E5%87%BD%E6%95%B0-static-lambda-%E9%98%BB%E6%AD%A2%E6%8D%95%E8%8E%B7"><span class="nav-number">1.3.</span> <span class="nav-text">三、static 局部函数 &#x2F; static lambda 阻止捕获</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E9%97%AD%E5%8C%85%E7%9A%84%E3%80%8C%E5%BB%B6%E5%90%8E%E6%80%A7%E3%80%8D%EF%BC%9ALINQ-%E5%BB%B6%E8%BF%9F%E6%89%A7%E8%A1%8C"><span class="nav-number">1.4.</span> <span class="nav-text">四、闭包的「延后性」：LINQ 延迟执行</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E5%B9%BF%E4%B9%89%E9%97%AD%E5%8C%85%EF%BC%9Ayield-%E8%BF%AD%E4%BB%A3%E5%99%A8%E4%B8%8E-async-%E7%8A%B6%E6%80%81%E6%9C%BA"><span class="nav-number">1.5.</span> <span class="nav-text">五、广义闭包：yield 迭代器与 async 状态机</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E7%BB%8F%E5%85%B8%E9%99%B7%E9%98%B1%EF%BC%9Afor-%E5%BE%AA%E7%8E%AF%E6%8D%95%E8%8E%B7%E5%BE%AA%E7%8E%AF%E5%8F%98%E9%87%8F"><span class="nav-number">1.6.</span> <span class="nav-text">六、经典陷阱：for 循环捕获循环变量</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%AF%E5%A4%8D%E7%94%A8%E8%A6%81%E7%82%B9"><span class="nav-number">2.</span> <span class="nav-text">可复用要点</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Arthur Delacroix"
+      src="/images/avatar.gif">
+  <p class="site-author-name" itemprop="name">Arthur Delacroix</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">152</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">11</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">56</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/Arthur-Delacroix/arthur-delacroix.github.io" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;Arthur-Delacroix&#x2F;arthur-delacroix.github.io" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://space.bilibili.com/7176171" title="BiliBili → https:&#x2F;&#x2F;space.bilibili.com&#x2F;7176171" rel="noopener me" target="_blank"><i class="fas fa-play-circle fa-fw"></i></a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://arthur-delacroix.github.io/2026/12/15/Csharp/C#%E7%9A%84%E9%97%AD%E5%8C%85%E6%98%AF%E6%80%8E%E4%B9%88%E4%B8%80%E5%9B%9E%E4%BA%8B/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Arthur Delacroix">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="C#的闭包是怎么一回事 | Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          C#的闭包是怎么一回事
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-15 14:03:28" itemprop="dateCreated datePublished" datetime="2026-12-15T14:03:28+00:00">2026-12-15</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/" itemprop="url" rel="index"><span itemprop="name">CSharp</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/Programming/" itemprop="url" rel="index"><span itemprop="name">Programming</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>3.3k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>3 分钟</span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="详细内容"><a href="#详细内容" class="headerlink" title="详细内容"></a>详细内容</h2><h3 id="一、什么是闭包：方法「包住」了外部变量"><a href="#一、什么是闭包：方法「包住」了外部变量" class="headerlink" title="一、什么是闭包：方法「包住」了外部变量"></a>一、什么是闭包：方法「包住」了外部变量</h3><ul>
+<li><strong>问题陈述</strong>：局部方法与 lambda 为什么能访问甚至修改声明处所在作用域的变量？</li>
+<li><strong>机制</strong>：只要方法引用了外部局部变量，编译器就会在后台生成一个 <code>&lt;&gt;c__DisplayClass</code>（lambda 对应类，局部函数常对应结构体），把被捕获的变量变成该类型的字段，方法则持有这个显示类实例。因此方法「包住」了变量，可以在之后读写它。C# 10 起可用 <code>var f = (int x) =&gt; ...</code> 让编译器推断 lambda 的委托类型。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title">Program</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">static</span> <span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">int</span> temp = <span class="number">10</span>;</span><br><span class="line"></span><br><span class="line">        <span class="function"><span class="keyword">void</span> <span class="title">LocalFunc</span>()</span> =&gt; temp = <span class="number">42</span>;     <span class="comment">// 局部方法捕获 temp</span></span><br><span class="line">        LocalFunc();</span><br><span class="line">        temp.Dump();                        <span class="comment">// 42</span></span><br><span class="line"></span><br><span class="line">        <span class="keyword">var</span> f = () =&gt; temp = <span class="number">100</span>;          <span class="comment">// lambda 同样捕获 temp</span></span><br><span class="line">        f();</span><br><span class="line">        temp.Dump();                        <span class="comment">// 100</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="二、常见场景：回调函数与函数工厂"><a href="#二、常见场景：回调函数与函数工厂" class="headerlink" title="二、常见场景：回调函数与函数工厂"></a>二、常见场景：回调函数与函数工厂</h3><ul>
+<li><strong>机制</strong>：回调通过闭包把外部变量带入另一个类；函数工厂则返回携带状态（DisplayClass）的委托，每次调用都在同一份捕获字段上更新，形成计数器。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title">Demo</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">readonly</span> Action _callback;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">Demo</span>(<span class="params">Action callback</span>)</span> =&gt; _callback = callback;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">DoJob</span>()</span> =&gt; _callback();</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function">Action <span class="title">CreateCounter</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="built_in">int</span> count = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">return</span> () =&gt; (++count).Dump();         <span class="comment">// count 被包进 DisplayClass</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="built_in">int</span> count = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">var</span> demo = <span class="keyword">new</span> Demo(() =&gt; count++);    <span class="comment">// 回调闭包修改外部 count</span></span><br><span class="line">    count.Dump();                          <span class="comment">// 0</span></span><br><span class="line">    demo.DoJob();</span><br><span class="line">    count.Dump();                          <span class="comment">// 1</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">var</span> counter = CreateCounter();</span><br><span class="line">    counter(); counter(); counter();       <span class="comment">// 1, 2, 3</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="三、static-局部函数-static-lambda-阻止捕获"><a href="#三、static-局部函数-static-lambda-阻止捕获" class="headerlink" title="三、static 局部函数 / static lambda 阻止捕获"></a>三、<code>static</code> 局部函数 / <code>static</code> lambda 阻止捕获</h3><ul>
+<li><strong>机制</strong>：加 <code>static</code> 后编译器强制不允许访问外部局部变量，因此不会生成 DisplayClass，局部函数会被直接提升为普通私有方法。这是 C# 8 / 9 提供的编译期约束，可避免无意的堆分配与状态捕获。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="built_in">int</span> count = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// static void NoCapture() =&gt; count++;  // 编译错误：静态局部函数不能捕获外部变量</span></span><br><span class="line">    <span class="function"><span class="keyword">static</span> <span class="keyword">void</span> <span class="title">Pure</span>()</span> =&gt; <span class="string">&quot;no capture&quot;</span>.Dump();</span><br><span class="line">    Pure();</span><br><span class="line"></span><br><span class="line">    <span class="comment">// var bad = static () =&gt; count++;      // 编译错误：静态 lambda 不能捕获</span></span><br><span class="line">    <span class="keyword">var</span> good = <span class="keyword">static</span> () =&gt; <span class="string">&quot;pure lambda&quot;</span>.Dump();</span><br><span class="line">    good();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="四、闭包的「延后性」：LINQ-延迟执行"><a href="#四、闭包的「延后性」：LINQ-延迟执行" class="headerlink" title="四、闭包的「延后性」：LINQ 延迟执行"></a>四、闭包的「延后性」：LINQ 延迟执行</h3><ul>
+<li><strong>机制</strong>：委托/闭包在传递时不立即执行，可在之后被调用；LINQ 的 <code>Where</code> / <code>Select</code> 等返回的查询对象保存了这些委托，只有被 <code>ToList()</code> / <code>Count()</code> / <code>foreach</code> <strong>消耗</strong>时才真正运行，且每次消耗都会重新执行一次。若 lambda 中含数据库 IO 等昂贵操作，应考虑缓存结果（如 <code>ToList()</code>）。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">var</span> list = Enumerable.Range(<span class="number">1</span>, <span class="number">6</span>).ToList();</span><br><span class="line">    <span class="keyword">var</span> query = list.Where(x =&gt;</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="string">$&quot;checking <span class="subst">&#123;x&#125;</span>&quot;</span>.Dump();   <span class="comment">// 仅在消耗 query 时才输出</span></span><br><span class="line">        <span class="keyword">return</span> x % <span class="number">2</span> == <span class="number">0</span>;</span><br><span class="line">    &#125;);</span><br><span class="line"></span><br><span class="line">    <span class="string">&quot;before enumeration&quot;</span>.Dump(); <span class="comment">// 此时没有任何 checking 输出</span></span><br><span class="line">    <span class="keyword">var</span> r1 = query.ToList();      <span class="comment">// 输出 checking 1..6</span></span><br><span class="line">    <span class="keyword">var</span> r2 = query.ToList();      <span class="comment">// 再完整输出一次 checking 1..6</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="五、广义闭包：yield-迭代器与-async-状态机"><a href="#五、广义闭包：yield-迭代器与-async-状态机" class="headerlink" title="五、广义闭包：yield 迭代器与 async 状态机"></a>五、广义闭包：<code>yield</code> 迭代器与 <code>async</code> 状态机</h3><ul>
+<li><strong>机制</strong>：返回 <code>IEnumerable&lt;T&gt;</code> 的方法中使用 <code>yield return</code>，或 <code>async</code> 方法中 <code>await</code>，编译器都会生成一个隐藏的状态机类，把局部变量保存为字段，并用 <code>state</code> 字段记录执行到哪个「检查点」。from the representation 看，这与闭包「用后台对象保存局部变量」的思路一致，所以闭包在 C# 中几乎无处不在。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">IEnumerable&lt;<span class="built_in">int</span>&gt; <span class="title">GetNumbers</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">for</span> (<span class="built_in">int</span> i = <span class="number">1</span>; i &lt;= <span class="number">3</span>; i++)</span><br><span class="line">        <span class="keyword">yield</span> <span class="keyword">return</span> i;           <span class="comment">// 编译器生成状态机类保存 i 与 state</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">async</span> Task&lt;<span class="built_in">int</span>&gt; <span class="title">GetValueAsync</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="built_in">int</span> count = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">await</span> Task.Delay(<span class="number">100</span>);</span><br><span class="line">    count++;                      <span class="comment">// count 成为状态机类的字段，跨 await 保持</span></span><br><span class="line">    <span class="keyword">return</span> count;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    GetNumbers().Dump();          <span class="comment">// 1, 2, 3</span></span><br><span class="line">    GetValueAsync().Result.Dump();<span class="comment">// 1</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="六、经典陷阱：for-循环捕获循环变量"><a href="#六、经典陷阱：for-循环捕获循环变量" class="headerlink" title="六、经典陷阱：for 循环捕获循环变量"></a>六、经典陷阱：<code>for</code> 循环捕获循环变量</h3><ul>
+<li><strong>问题陈述</strong>：在 <code>for</code> 中生成多个闭包，每个都使用循环变量 <code>i</code>，结果却全部得到循环结束后的最终值，甚至数组越界。</li>
+<li><strong>机制</strong>：<code>for</code> 循环的 <code>i</code> 是同一个变量，被所有闭包共享（DisplayClass 在循环外创建，字段 <code>i</code> 随循环递增）。循环结束时 <code>i</code> 等于终止条件（如 3），因此所有委托拿到的都是 3。解决方式是在循环体内声明一个<strong>每次迭代独立的新局部变量</strong> <code>int j = i;</code> 并把 <code>j</code> 传给闭包，使每次迭代拥有各自的 DisplayClass 字段。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line">List&lt;Func&lt;<span class="built_in">int</span>, <span class="built_in">int</span>&gt;&gt; CreateActions(<span class="built_in">int</span> n)</span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">var</span> actions = <span class="keyword">new</span> List&lt;Func&lt;<span class="built_in">int</span>, <span class="built_in">int</span>&gt;&gt;();</span><br><span class="line">    <span class="keyword">for</span> (<span class="built_in">int</span> i = <span class="number">0</span>; i &lt; n; i++)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="comment">// ❌ 所有闭包共享同一个 i，最终输出 30, 30, 30</span></span><br><span class="line">        <span class="comment">// actions.Add(x =&gt; x * i);</span></span><br><span class="line"></span><br><span class="line">        <span class="built_in">int</span> j = i;                <span class="comment">// ✅ 每次迭代独立一份 j</span></span><br><span class="line">        actions.Add(x =&gt; x * j);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> actions;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">foreach</span> (<span class="function"><span class="keyword">var</span> f <span class="keyword">in</span> <span class="title">CreateActions</span>(<span class="params"><span class="number">3</span></span>))</span></span><br><span class="line"><span class="function">        <span class="title">f</span>(<span class="params"><span class="number">10</span></span>).<span class="title">Dump</span>()</span>;             <span class="comment">// 0, 10, 20</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>数组越界变体</strong>：若用 <code>for</code> 为每个 <code>Action</code> 赋值 <code>() =&gt; arr[i].Dump()</code>，循环结束后 <code>i == arr.Length</code>，调用时全部越界；同样用 <code>int j = i;</code> 隔离即可。</li>
+</ul>
+<h2 id="可复用要点"><a href="#可复用要点" class="headerlink" title="可复用要点"></a>可复用要点</h2><ol>
+<li>闭包 = 方法 + 被捕获的外部变量；底层靠编译器生成的 DisplayClass（类或结构）保存这些变量。</li>
+<li><code>static</code> 局部函数与 <code>static</code> lambda 禁止捕获，可避免意外状态与分配。</li>
+<li>闭包具有延后执行特性，是 LINQ 延迟执行的基础；反复消耗同一查询会重复运行筛选逻辑。</li>
+<li><code>yield</code> 迭代器与 <code>async/await</code> 生成的状态机本质上也是同类机制。</li>
+<li>在 <code>for</code> 循环中捕获循环变量必须用 <code>int j = i;</code> 做每轮隔离，否则所有闭包共享最终值。</li>
+</ol>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/CSharp/" rel="tag"># CSharp</a>
+              <a href="/tags/DotNet/" rel="tag"># DotNet</a>
+              <a href="/tags/Closure/" rel="tag"># Closure</a>
+              <a href="/tags/LINQ/" rel="tag"># LINQ</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/14/Csharp/C#%20%E7%9A%84%E5%A7%94%E6%89%98%E4%B8%8E%E4%BA%8B%E4%BB%B6%E5%85%B7%E4%BD%93%E6%98%AF%E6%80%8E%E4%B9%88%E4%B8%80%E5%9B%9E%E4%BA%8B/" rel="prev" title="C# 的委托与事件具体是怎么一回事">
+                  <i class="fa fa-angle-left"></i> C# 的委托与事件具体是怎么一回事
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/16/Csharp/%E4%B8%80%E6%9C%9F%E8%A7%86%E9%A2%91%E7%9C%8B%E9%80%8FC#%E6%8E%A5%E5%8F%A3%E7%9A%84%E5%85%A8%E9%83%A8%E7%89%B9%E6%80%A7%E5%8F%8A%E7%94%A8%E6%B3%95/" rel="next" title="一期视频看透C#接口的全部特性及用法">
+                  一期视频看透C#接口的全部特性及用法 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">434k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">6:34</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

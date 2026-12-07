@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"arthur-delacroix.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.27.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12,"width":300},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"default"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="详细内容一、Newtonsoft.Json 与 System.Text.Json 的定位与选型 问题陈述：到底该用老牌 Newtonsoft.Json（Json.NET）还是 .NET 标准库 System.Text.Json？ 机制： .NET Framework 时代标准库的 DataContractJsonSerializer &#x2F; JavaScriptSerializer 难用且慢，Newt">
+<meta property="og:type" content="article">
+<meta property="og:title" content="分享一些Newtonsoft.Json的实用功能与技巧">
+<meta property="og:url" content="https://arthur-delacroix.github.io/2026/12/26/Csharp/%E5%88%86%E4%BA%AB%E4%B8%80%E4%BA%9BNewtonsoft.Json%E7%9A%84%E5%AE%9E%E7%94%A8%E5%8A%9F%E8%83%BD%E4%B8%8E%E6%8A%80%E5%B7%A7/index.html">
+<meta property="og:site_name" content="Arthur&#39;s Blog">
+<meta property="og:description" content="详细内容一、Newtonsoft.Json 与 System.Text.Json 的定位与选型 问题陈述：到底该用老牌 Newtonsoft.Json（Json.NET）还是 .NET 标准库 System.Text.Json？ 机制： .NET Framework 时代标准库的 DataContractJsonSerializer &#x2F; JavaScriptSerializer 难用且慢，Newt">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-26T20:25:52.000Z">
+<meta property="article:modified_time" content="2026-12-30T07:51:56.949Z">
+<meta property="article:author" content="Arthur Delacroix">
+<meta property="article:tag" content="CSharp">
+<meta property="article:tag" content="DotNet">
+<meta property="article:tag" content="JSON">
+<meta property="article:tag" content="NewtonsoftJson">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://arthur-delacroix.github.io/2026/12/26/Csharp/%E5%88%86%E4%BA%AB%E4%B8%80%E4%BA%9BNewtonsoft.Json%E7%9A%84%E5%AE%9E%E7%94%A8%E5%8A%9F%E8%83%BD%E4%B8%8E%E6%8A%80%E5%B7%A7/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://arthur-delacroix.github.io/2026/12/26/Csharp/%E5%88%86%E4%BA%AB%E4%B8%80%E4%BA%9BNewtonsoft.Json%E7%9A%84%E5%AE%9E%E7%94%A8%E5%8A%9F%E8%83%BD%E4%B8%8E%E6%8A%80%E5%B7%A7/","path":"2026/12/26/Csharp/分享一些Newtonsoft.Json的实用功能与技巧/","title":"分享一些Newtonsoft.Json的实用功能与技巧"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>分享一些Newtonsoft.Json的实用功能与技巧 | Arthur's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@next-theme/pjax@0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lozad@1.16.0/dist/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/pjax.js" defer></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hexo-generator-searchdb@1.5.0/dist/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+
+
+  
+  <script data-pjax async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"none","js":{"url":"https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js","integrity":"sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI="}}</script>
+<script src="/js/third-party/math/mathjax.js" defer></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/quicklink@3.0.1/dist/quicklink.umd.js" integrity="sha256-44BednzIpUeQJcY8qtLyarFu0UCCTbgmWOvaoehiFQQ=" crossorigin="anonymous" defer></script>
+  <script class="next-config" data-name="quicklink" type="application/json">{"enable":true,"home":false,"archive":false,"delay":true,"timeout":3000,"priority":true,"ignores":null,"url":"https://arthur-delacroix.github.io/2026/12/26/Csharp/%E5%88%86%E4%BA%AB%E4%B8%80%E4%BA%9BNewtonsoft.Json%E7%9A%84%E5%AE%9E%E7%94%A8%E5%8A%9F%E8%83%BD%E4%B8%8E%E6%8A%80%E5%B7%A7/"}</script>
+  <script src="/js/third-party/quicklink.js" defer></script>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Arthur's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">56</span></a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">11</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">152</span></a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%AF%A6%E7%BB%86%E5%86%85%E5%AE%B9"><span class="nav-number">1.</span> <span class="nav-text">详细内容</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E3%80%81Newtonsoft-Json-%E4%B8%8E-System-Text-Json-%E7%9A%84%E5%AE%9A%E4%BD%8D%E4%B8%8E%E9%80%89%E5%9E%8B"><span class="nav-number">1.1.</span> <span class="nav-text">一、Newtonsoft.Json 与 System.Text.Json 的定位与选型</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E5%9F%BA%E7%A1%80%E7%94%A8%E6%B3%95%E4%B8%8E-C-11-%E5%8E%9F%E5%A7%8B%E5%AD%97%E7%AC%A6%E4%B8%B2%E5%AD%97%E9%9D%A2%E9%87%8F"><span class="nav-number">1.2.</span> <span class="nav-text">二、基础用法与 C# 11 原始字符串字面量</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E3%80%81JsonSerializerSettings-%E5%B8%B8%E7%94%A8%E9%85%8D%E7%BD%AE"><span class="nav-number">1.3.</span> <span class="nav-text">三、JsonSerializerSettings 常用配置</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E7%89%B9%E6%80%A7%E5%AE%9A%E5%88%B6%EF%BC%9A-JsonProperty-%E3%80%81-JsonIgnore-%E3%80%81-JsonObject"><span class="nav-number">1.4.</span> <span class="nav-text">四、特性定制：[JsonProperty]、[JsonIgnore]、[JsonObject]</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%94%E3%80%81-JsonConverter-%EF%BC%9A%E5%86%85%E7%BD%AE%E8%BD%AC%E6%8D%A2%E5%99%A8%E4%B8%8E%E8%87%AA%E5%AE%9A%E4%B9%89%E8%BD%AC%E6%8D%A2%E5%99%A8"><span class="nav-number">1.5.</span> <span class="nav-text">五、[JsonConverter]：内置转换器与自定义转换器</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E5%BA%8F%E5%88%97%E5%8C%96%E5%9B%9E%E8%B0%83%E4%B8%8E%E8%BF%BD%E8%B8%AA"><span class="nav-number">1.6.</span> <span class="nav-text">六、序列化回调与追踪</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%83%E3%80%81%E6%97%A0%E5%BC%BA%E7%B1%BB%E5%9E%8B%E6%97%B6%EF%BC%9AJObject-JArray-LINQ-to-JSON"><span class="nav-number">1.7.</span> <span class="nav-text">七、无强类型时：JObject &#x2F; JArray &#x2F; LINQ to JSON</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%AB%E3%80%81BSON%EF%BC%9A%E4%BA%8C%E8%BF%9B%E5%88%B6-JSON"><span class="nav-number">1.8.</span> <span class="nav-text">八、BSON：二进制 JSON</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%AF%E5%A4%8D%E7%94%A8%E8%A6%81%E7%82%B9"><span class="nav-number">2.</span> <span class="nav-text">可复用要点</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Arthur Delacroix"
+      src="/images/avatar.gif">
+  <p class="site-author-name" itemprop="name">Arthur Delacroix</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">152</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">11</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">56</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/Arthur-Delacroix/arthur-delacroix.github.io" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;Arthur-Delacroix&#x2F;arthur-delacroix.github.io" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://space.bilibili.com/7176171" title="BiliBili → https:&#x2F;&#x2F;space.bilibili.com&#x2F;7176171" rel="noopener me" target="_blank"><i class="fas fa-play-circle fa-fw"></i></a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://arthur-delacroix.github.io/2026/12/26/Csharp/%E5%88%86%E4%BA%AB%E4%B8%80%E4%BA%9BNewtonsoft.Json%E7%9A%84%E5%AE%9E%E7%94%A8%E5%8A%9F%E8%83%BD%E4%B8%8E%E6%8A%80%E5%B7%A7/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Arthur Delacroix">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="分享一些Newtonsoft.Json的实用功能与技巧 | Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          分享一些Newtonsoft.Json的实用功能与技巧
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-26 20:25:52" itemprop="dateCreated datePublished" datetime="2026-12-26T20:25:52+00:00">2026-12-26</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/" itemprop="url" rel="index"><span itemprop="name">CSharp</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/DotNet/" itemprop="url" rel="index"><span itemprop="name">DotNet</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>12k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>11 分钟</span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="详细内容"><a href="#详细内容" class="headerlink" title="详细内容"></a>详细内容</h2><h3 id="一、Newtonsoft-Json-与-System-Text-Json-的定位与选型"><a href="#一、Newtonsoft-Json-与-System-Text-Json-的定位与选型" class="headerlink" title="一、Newtonsoft.Json 与 System.Text.Json 的定位与选型"></a>一、Newtonsoft.Json 与 System.Text.Json 的定位与选型</h3><ul>
+<li><strong>问题陈述</strong>：到底该用老牌 <code>Newtonsoft.Json</code>（Json.NET）还是 .NET 标准库 <code>System.Text.Json</code>？</li>
+<li><strong>机制</strong>：<ul>
+<li>.NET Framework 时代标准库的 <code>DataContractJsonSerializer</code> / <code>JavaScriptSerializer</code> 难用且慢，Newtonsoft.Json 凭性能与功能成为事实标准；</li>
+<li>.NET Core 3.0 起 <code>System.Text.Json</code> 反超性能，.NET 5+ 的<strong>源生成器</strong>进一步把序列化压到更低耗时（反序列化因仍需解析文本，优势较小）；</li>
+<li>性能差距在绝大多数业务里微不足道，Newtonsoft.Json 的<strong>定制能力</strong>（多态类型名、转换器、回调、动态 DOM、BSON 等）仍是显著优势。</li>
+<li>建议：<strong>ASP.NET Core / Minimal API 优先 System.Text.Json</strong>（与框架默认管道、参数绑定配合最顺）；独立应用、需要复杂 JSON 定制时优先考虑 Newtonsoft.Json。</li>
+</ul>
+</li>
+<li><strong>完整示例代码（两种序列化器共处）</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ASP.NET Core：默认即用 System.Text.Json，无需额外配置</span></span><br><span class="line"><span class="keyword">var</span> builder = WebApplication.CreateBuilder(<span class="keyword">args</span>);</span><br><span class="line"><span class="keyword">var</span> app = builder.Build();</span><br><span class="line">app.MapGet(<span class="string">&quot;/student&quot;</span>, () =&gt; <span class="keyword">new</span> Student(<span class="number">13</span>, <span class="string">&quot;Tom&quot;</span>));</span><br><span class="line">app.Run();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 独立程序：Newtonsoft.Json 最常用的两个入口</span></span><br><span class="line"><span class="function"><span class="keyword">public</span> <span class="keyword">record</span> <span class="title">Student</span>(<span class="params"><span class="built_in">int</span> Id, <span class="built_in">string</span> Name</span>)</span>;</span><br><span class="line"></span><br><span class="line"><span class="built_in">string</span> json = JsonConvert.SerializeObject(</span><br><span class="line">    <span class="keyword">new</span> Student(<span class="number">13</span>, <span class="string">&quot;Tom&quot;</span>), Formatting.Indented);           <span class="comment">// 缩进输出</span></span><br><span class="line">Student? s = JsonConvert.DeserializeObject&lt;Student&gt;(json);  <span class="comment">// 泛型指定目标类型</span></span><br><span class="line"><span class="comment">// 非泛型重载返回 object，默认解析为 JObject，而非 Student</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="二、基础用法与-C-11-原始字符串字面量"><a href="#二、基础用法与-C-11-原始字符串字面量" class="headerlink" title="二、基础用法与 C# 11 原始字符串字面量"></a>二、基础用法与 C# 11 原始字符串字面量</h3><ul>
+<li><strong>问题陈述</strong>：如何优雅地把一段 JSON 文本写进代码用于测试？缩进设置对反序列化有影响吗？</li>
+<li><strong>机制</strong>：<code>SerializeObject</code> 默认紧凑单行（省字节），传 <code>Formatting.Indented</code> 得到可读缩进；反序列化会自动兼容缩进/空白，<code>Formatting</code> 参数无需对应。C# 11 的<strong>原始字符串字面量</strong> <code>&quot;&quot;&quot; ... &quot;&quot;&quot;</code> 可原样保留多行 JSON，并按结束引号的缩进自动裁剪每行公共前导空白，不需要逐行转义 <code>&quot;</code>。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">string</span> source = <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">    &#123;</span></span><br><span class="line"><span class="string">        &quot;Id&quot;: 13,</span></span><br><span class="line"><span class="string">        &quot;Name&quot;: &quot;Tom&quot;,</span></span><br><span class="line"><span class="string">        &quot;Address&quot;: &quot;Beijing&quot;</span></span><br><span class="line"><span class="string">    &#125;</span></span><br><span class="line"><span class="string">    &quot;&quot;&quot;</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 序列化</span></span><br><span class="line"><span class="built_in">string</span> pretty = JsonConvert.SerializeObject(</span><br><span class="line">    <span class="keyword">new</span> &#123; Id = <span class="number">13</span>, Name = <span class="string">&quot;Tom&quot;</span>, Address = <span class="string">&quot;Beijing&quot;</span> &#125;, Formatting.Indented);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 反序列化：泛型版本得到强类型对象</span></span><br><span class="line"><span class="keyword">var</span> student = JsonConvert.DeserializeObject&lt;Student&gt;(source);</span><br><span class="line"><span class="comment">// 或用 Type 参数</span></span><br><span class="line"><span class="keyword">var</span> student2 = (Student?)JsonConvert.DeserializeObject(source, <span class="keyword">typeof</span>(Student));</span><br></pre></td></tr></table></figure>
+
+<h3 id="三、JsonSerializerSettings-常用配置"><a href="#三、JsonSerializerSettings-常用配置" class="headerlink" title="三、JsonSerializerSettings 常用配置"></a>三、<code>JsonSerializerSettings</code> 常用配置</h3><ul>
+<li><strong>问题陈述</strong>：如何统一控制命名风格、空值输出、非 ASCII 转义、多态类型识别、集合更新策略？</li>
+<li><strong>机制</strong>：<ul>
+<li><code>ContractResolver = new DefaultContractResolver { NamingStrategy = ... }</code>：<code>DefaultNamingStrategy</code>（PascalCase）、<code>SnakeCaseNamingStrategy</code>（下划线）、<code>KebabCaseNamingStrategy</code>（短横线）等；</li>
+<li><code>NullValueHandling = NullValueHandling.Ignore</code>：跳过 <code>null</code> 属性（默认 <code>Include</code>）；反序列化时 JSON 缺项也无需与类严格一一对应；</li>
+<li><code>StringEscapeHandling = StringEscapeHandling.Default</code>：保留中文等 Unicode 原字符；默认 <code>EscapeNonAscii</code> 会把「张三」转义成 <code>\u5F20\u4E09</code>；</li>
+<li><code>TypeNameHandling = TypeNameHandling.Auto / All</code>：在 JSON 中写入 <code>$type</code>（含类型名、程序集），<strong>序列化与反序列化必须使用同一套 settings</strong>，否则无法还原抽象基类/接口的真实子类型；</li>
+<li><code>ObjectCreationHandling = ObjectCreationHandling.Replace / Auto</code> + <code>PopulateObject</code>：向已有对象局部打补丁时，<code>Auto</code> 对 <code>List</code> 会<strong>追加</strong>，改为 <code>Replace</code> 才替换原有内容。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> settings = <span class="keyword">new</span> JsonSerializerSettings</span><br><span class="line">&#123;</span><br><span class="line">    Formatting = Formatting.Indented,</span><br><span class="line">    ContractResolver = <span class="keyword">new</span> DefaultContractResolver</span><br><span class="line">    &#123;</span><br><span class="line">        NamingStrategy = <span class="keyword">new</span> SnakeCaseNamingStrategy()</span><br><span class="line">    &#125;,</span><br><span class="line">    NullValueHandling = NullValueHandling.Ignore,</span><br><span class="line">    StringEscapeHandling = StringEscapeHandling.Default,</span><br><span class="line">    TypeNameHandling = TypeNameHandling.Auto,</span><br><span class="line">    ObjectCreationHandling = ObjectCreationHandling.Replace</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 1) 命名 / 空值 / 中文转义</span></span><br><span class="line"><span class="keyword">var</span> p = <span class="keyword">new</span> Person &#123; Name = <span class="string">&quot;张三&quot;</span>, Address = <span class="literal">null</span> &#125;;</span><br><span class="line">JsonConvert.SerializeObject(p, settings).Dump();</span><br><span class="line"><span class="comment">// &#123; &quot;name&quot;: &quot;张三&quot;, ... &#125;  —— snake_case，无 address，中文不转义</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 2) 多态集合：抽象基类 Person，实际装 Student 与 Employee</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">abstract</span> <span class="keyword">class</span> <span class="title">Person</span> &#123; <span class="keyword">public</span> <span class="built_in">string</span> Name &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125; = <span class="string">&quot;&quot;</span>; &#125;</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">Student</span> : <span class="title">Person</span> &#123; <span class="keyword">public</span> <span class="built_in">string</span> School &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125; = <span class="string">&quot;&quot;</span>; &#125;</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">Employee</span> : <span class="title">Person</span> &#123; <span class="keyword">public</span> <span class="built_in">string</span> Department &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125; = <span class="string">&quot;&quot;</span>; &#125;</span><br><span class="line"></span><br><span class="line">List&lt;Person&gt; people = <span class="keyword">new</span>() &#123; <span class="keyword">new</span> Student &#123; Name = <span class="string">&quot;Tom&quot;</span> &#125;, <span class="keyword">new</span> Employee &#123; Name = <span class="string">&quot;Bob&quot;</span> &#125; &#125;;</span><br><span class="line"><span class="built_in">string</span> polyJson = JsonConvert.SerializeObject(people, settings);  <span class="comment">// Auto 仅在需要处写 $type</span></span><br><span class="line"><span class="comment">// 反序列化必须使用同样的 settings</span></span><br><span class="line"><span class="keyword">var</span> restored = JsonConvert.DeserializeObject&lt;List&lt;Person&gt;&gt;(polyJson, settings);</span><br><span class="line"><span class="comment">// restored[0] 是 Student，restored[1] 是 Employee</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 3) PopulateObject：只更新已有对象的部分字段</span></span><br><span class="line"><span class="keyword">var</span> existing = <span class="keyword">new</span> PersonWithHobbies</span><br><span class="line">&#123;</span><br><span class="line">    Name = <span class="string">&quot;John Doe&quot;</span>, Age = <span class="number">30</span>,</span><br><span class="line">    Hobbies = <span class="keyword">new</span> List&lt;<span class="built_in">string</span>&gt; &#123; <span class="string">&quot;chess&quot;</span>, <span class="string">&quot;tennis&quot;</span> &#125;</span><br><span class="line">&#125;;</span><br><span class="line">JsonConvert.PopulateObject(<span class="string">&quot;&quot;&quot;&#123;&quot;Age&quot;:35,&quot;Hobbies&quot;:[&quot;swimming&quot;,&quot;reading&quot;]&#125;&quot;&quot;&quot;</span>,</span><br><span class="line">                           existing, settings);</span><br><span class="line"><span class="comment">// Replace 策略下 Hobbies 变为 [swimming, reading]；默认 Auto 会追加成 4 项</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="四、特性定制：-JsonProperty-、-JsonIgnore-、-JsonObject"><a href="#四、特性定制：-JsonProperty-、-JsonIgnore-、-JsonObject" class="headerlink" title="四、特性定制：[JsonProperty]、[JsonIgnore]、[JsonObject]"></a>四、特性定制：<code>[JsonProperty]</code>、<code>[JsonIgnore]</code>、<code>[JsonObject]</code></h3><ul>
+<li><strong>问题陈述</strong>：字段默认不序列化、计算属性不想输出、想把长属性名缩短、或想控制基类的哪些成员被序列化，该怎么做？</li>
+<li><strong>机制</strong>：<ul>
+<li>Newtonsoft 默认只序列化 <strong>public 属性</strong>（不含字段）；<code>[JsonProperty]</code> 标在字段上可纳入序列化，并可用 <code>PropertyName = &quot;short&quot;</code> 指定输出别名（反序列化同样识别）；</li>
+<li><code>[JsonIgnore]</code> 排除成员（注意命名空间是 <code>Newtonsoft.Json</code> 而非 <code>System.Text.Json.Serialization</code>）；无 setter 的只读属性在反序列化时会被自动忽略；</li>
+<li><code>[JsonObject(MemberSerialization.OptIn)]</code> 开启<strong>白名单</strong>：默认全部不序列化，只输出标了 <code>[JsonProperty]</code> 的成员；默认 <code>OptOut</code> 是黑名单；</li>
+<li><code>[JsonObject(MemberSerialization.Fields)]</code> 只序列化字段（含自动属性背后的 backing field、事件背后的委托字段，需谨慎）；</li>
+<li><code>OptIn</code> 的典型用途：基类来自外部包无法修改，只想让子类输出指定几个属性。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> Newtonsoft.Json;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">Person</span></span><br><span class="line">&#123;</span><br><span class="line">    [<span class="meta">JsonProperty</span>]                      <span class="comment">// 字段纳入序列化</span></span><br><span class="line">    <span class="keyword">public</span> DateTime CreatedAt;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> Guid Id &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line"></span><br><span class="line">    [<span class="meta">JsonIgnore</span>]                        <span class="comment">// 计算属性排除</span></span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Description =&gt; <span class="string">$&quot;<span class="subst">&#123;Id&#125;</span>:<span class="subst">&#123;CreatedAt:yyyy-MM-dd&#125;</span>&quot;</span>;</span><br><span class="line"></span><br><span class="line">    [<span class="meta">JsonProperty(<span class="string">&quot;full_name&quot;</span>)</span>]         <span class="comment">// 单属性重命名 + 独立设置</span></span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Name &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125; = <span class="string">&quot;&quot;</span>;</span><br><span class="line"></span><br><span class="line">    [<span class="meta">JsonProperty(<span class="string">&quot;age&quot;</span>)</span>]</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> Age &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">[<span class="meta">JsonObject(MemberSerialization.OptIn)</span>]</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">SafePerson</span> : <span class="title">ExternalBaseClass</span>   <span class="comment">// 基类有无法修改的 IsAlive 等属性</span></span><br><span class="line">&#123;</span><br><span class="line">    [<span class="meta">JsonProperty(<span class="string">&quot;n&quot;</span>)</span>] <span class="keyword">public</span> <span class="built_in">string</span> Name &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125; = <span class="string">&quot;&quot;</span>;</span><br><span class="line">    [<span class="meta">JsonProperty(<span class="string">&quot;a&quot;</span>)</span>] <span class="keyword">public</span> <span class="built_in">int</span> Age &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> InternalNote &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125; = <span class="string">&quot;不会被输出&quot;</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">JsonConvert.SerializeObject(<span class="keyword">new</span> SafePerson &#123; Name = <span class="string">&quot;Tom&quot;</span>, Age = <span class="number">30</span> &#125;, Formatting.Indented)</span><br><span class="line">    .Dump();   <span class="comment">// 只有 &quot;n&quot; 与 &quot;a&quot;，基类属性与 InternalNote 均被排除</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="五、-JsonConverter-：内置转换器与自定义转换器"><a href="#五、-JsonConverter-：内置转换器与自定义转换器" class="headerlink" title="五、[JsonConverter]：内置转换器与自定义转换器"></a>五、<code>[JsonConverter]</code>：内置转换器与自定义转换器</h3><ul>
+<li><strong>问题陈述</strong>：枚举默认输出为整数、DateTime 默认带时间与时区、包装类型（如 WPF 里带通知能力的 <code>IntWrapper</code>）默认输出为对象，如何把它们变成直观的 JSON 值？</li>
+<li><strong>机制</strong>：特性 <code>[JsonConverter(typeof(...))]</code> 可贴在属性或类型上（贴类型上一次，所有用到该类型的属性都生效）：<ul>
+<li>内置 <code>StringEnumConverter</code>：<code>Gender.Male → &quot;Male&quot;</code>，<code>[Flags]</code> 枚举 <code>Monday | Tuesday → &quot;Monday, Tuesday&quot;</code>，反序列化时按字符串还原；</li>
+<li>内置 <code>IsoDateTimeConverter(DateTimeFormat = &quot;yyyy-MM-dd&quot;)</code>：自定义日期格式；</li>
+<li>自定义 <code>JsonConverter&lt;T&gt;</code>：重写 <code>CanConvert</code>、<code>ReadJson</code>、<code>WriteJson</code>，实现「包装类型 ↔ 原始标量」的透明转换，比另写 <code>[JsonIgnore]</code> 代理属性更优雅。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br></pre></td><td class="code"><pre><span class="line">[<span class="meta">Flags</span>]</span><br><span class="line"><span class="keyword">public</span> <span class="built_in">enum</span> WorkDays &#123; Monday = <span class="number">1</span>, Tuesday = <span class="number">2</span>, Wednesday = <span class="number">4</span>, Thursday = <span class="number">8</span>, Friday = <span class="number">16</span> &#125;</span><br><span class="line"><span class="keyword">public</span> <span class="built_in">enum</span> Gender &#123; Male, Female &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">Person</span></span><br><span class="line">&#123;</span><br><span class="line">    [<span class="meta">JsonConverter(typeof(StringEnumConverter))</span>]</span><br><span class="line">    <span class="keyword">public</span> Gender Gender &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line"></span><br><span class="line">    [<span class="meta">JsonConverter(typeof(StringEnumConverter))</span>]</span><br><span class="line">    <span class="keyword">public</span> WorkDays WorkDays &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line"></span><br><span class="line">    [<span class="meta">JsonConverter(typeof(DateOnlyConverter))</span>]</span><br><span class="line">    <span class="keyword">public</span> DateTime DateOfBirth &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> IntWrapper Age &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125; = <span class="keyword">new</span>(<span class="number">30</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 日期转换器：继承内置实现，只改格式</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">DateOnlyConverter</span> : <span class="title">IsoDateTimeConverter</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">DateOnlyConverter</span>()</span> =&gt; DateTimeFormat = <span class="string">&quot;yyyy-MM-dd&quot;</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 把引用类型包装器序列化为单个数字</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">IntWrapper</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> Value &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">IntWrapper</span>(<span class="params"><span class="built_in">int</span> <span class="keyword">value</span></span>)</span> =&gt; Value = <span class="keyword">value</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">[<span class="meta">JsonConverter(typeof(IntWrapperConverter))</span>]</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">IntWrapperConverter</span> : <span class="title">JsonConverter</span>&lt;<span class="title">IntWrapper</span>&gt;</span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">override</span> <span class="built_in">bool</span> <span class="title">CanConvert</span>(<span class="params">Type t</span>)</span> =&gt; t == <span class="keyword">typeof</span>(IntWrapper);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">override</span> IntWrapper? ReadJson(JsonReader reader, Type t,</span><br><span class="line">        IntWrapper? existing, <span class="built_in">bool</span> hasExisting, JsonSerializer serializer)</span><br><span class="line">        =&gt; <span class="keyword">new</span>(Convert.ToInt32(reader.Value));</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">override</span> <span class="keyword">void</span> <span class="title">WriteJson</span>(<span class="params">JsonWriter writer, IntWrapper? <span class="keyword">value</span>,</span></span></span><br><span class="line"><span class="params"><span class="function">        JsonSerializer serializer</span>)</span></span><br><span class="line">        =&gt; writer.WriteValue(<span class="keyword">value</span>?.Value);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> person = <span class="keyword">new</span> Person</span><br><span class="line">&#123;</span><br><span class="line">    Gender = Gender.Male,</span><br><span class="line">    WorkDays = WorkDays.Monday | WorkDays.Tuesday | WorkDays.Wednesday | WorkDays.Thursday | WorkDays.Friday,</span><br><span class="line">    DateOfBirth = <span class="keyword">new</span> DateTime(<span class="number">1994</span>, <span class="number">1</span>, <span class="number">1</span>),</span><br><span class="line">    Age = <span class="keyword">new</span> IntWrapper(<span class="number">30</span>)</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line">JsonConvert.SerializeObject(person, Formatting.Indented).Dump();</span><br><span class="line"><span class="comment">// &quot;Gender&quot;: &quot;Male&quot;, &quot;WorkDays&quot;: &quot;Monday, Tuesday, Wednesday, Thursday, Friday&quot;,</span></span><br><span class="line"><span class="comment">// &quot;DateOfBirth&quot;: &quot;1994-01-01&quot;, &quot;Age&quot;: 30</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="六、序列化回调与追踪"><a href="#六、序列化回调与追踪" class="headerlink" title="六、序列化回调与追踪"></a>六、序列化回调与追踪</h3><ul>
+<li><strong>问题陈述</strong>：反序列化完成后需要自动给 ViewModel 的事件注册消息总线，或在反序列化前清空集合、记录日志，怎么避免每次调用后手工补一段初始化？</li>
+<li><strong>机制</strong>：Newtonsoft.Json 提供四个回调特性 <code>[OnSerializing]</code>、<code>[OnSerialized]</code>、<code>[OnDeserializing]</code>、<code>[OnDeserialized]</code>；方法需为 <code>internal void Method(StreamingContext context)</code>。适合在对象生命周期节点自动做事件订阅、缓存重建、字段预处理。另可用 <code>JsonSerializerSettings.TraceWriter = new MemoryTraceWriter()</code> 观察序列化/反序列化的逐项追踪，比在回调里写日志更合适。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System.Runtime.Serialization;</span><br><span class="line"><span class="keyword">using</span> Newtonsoft.Json;</span><br><span class="line"><span class="keyword">using</span> Newtonsoft.Json.Serialization;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">PersonViewModel</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Name &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125; = <span class="string">&quot;&quot;</span>;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> Age &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line">    <span class="keyword">public</span> List&lt;<span class="built_in">string</span>&gt; Hobbies &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125; = <span class="keyword">new</span>();</span><br><span class="line"></span><br><span class="line">    [<span class="meta">JsonIgnore</span>]</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">event</span> EventHandler? OnPropertyChanged;</span><br><span class="line"></span><br><span class="line">    [<span class="meta">OnDeserializing</span>]</span><br><span class="line">    <span class="function"><span class="keyword">internal</span> <span class="keyword">void</span> <span class="title">BeforeDeserialize</span>(<span class="params">StreamingContext context</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        Hobbies.Clear();                       <span class="comment">// 避免 Populate 时追加旧数据</span></span><br><span class="line">        Console.WriteLine(<span class="string">&quot;正在反序列化...&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    [<span class="meta">OnDeserialized</span>]</span><br><span class="line">    <span class="function"><span class="keyword">internal</span> <span class="keyword">void</span> <span class="title">AfterDeserialize</span>(<span class="params">StreamingContext context</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        OnPropertyChanged += MessageBus.Instance.Register; <span class="comment">// 反序列化后自动注册事件</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> trace = <span class="keyword">new</span> MemoryTraceWriter();</span><br><span class="line"><span class="keyword">var</span> vm = JsonConvert.DeserializeObject&lt;PersonViewModel&gt;(json,</span><br><span class="line">    <span class="keyword">new</span> JsonSerializerSettings &#123; TraceWriter = trace &#125;);</span><br><span class="line">vm!.OnPropertyChanged?.Invoke(vm, EventArgs.Empty);</span><br><span class="line">trace.GetTraceMessages().Dump();               <span class="comment">// 查看逐字段追踪日志</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="七、无强类型时：JObject-JArray-LINQ-to-JSON"><a href="#七、无强类型时：JObject-JArray-LINQ-to-JSON" class="headerlink" title="七、无强类型时：JObject / JArray / LINQ to JSON"></a>七、无强类型时：<code>JObject</code> / <code>JArray</code> / LINQ to JSON</h3><ul>
+<li><strong>问题陈述</strong>：JSON 文本没有一一对应的 C# 类型（如配置文件），如何像字典一样读取、修改，或动态生成 JSON？</li>
+<li><strong>机制</strong>：<code>Newtonsoft.Json.Linq</code> 命名空间提供 <code>JObject</code>（对象）、<code>JArray</code>（数组）、<code>JToken</code>（任意节点）、<code>JProperty</code>；可用 <code>JObject.Parse(json)</code> 或 <code>JsonConvert.DeserializeObject(json) as JObject</code> 得到 DOM，用索引器逐层访问并用 <code>ToString()</code> / <code>ToObject&lt;T&gt;()</code> 取值；数组根节点用 <code>JArray.Parse</code>。它还支持 LINQ 查询（JSONPath、<code>SelectToken</code>）与手动 <code>new JObject { new JProperty(...) }</code> 动态构建；生成 JSON 更简便的做法是用匿名类型 + <code>SerializeObject</code>。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> Newtonsoft.Json.Linq;</span><br><span class="line"></span><br><span class="line"><span class="built_in">string</span> config = <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">    &#123;</span></span><br><span class="line"><span class="string">      &quot;profiles&quot;: &#123;</span></span><br><span class="line"><span class="string">        &quot;project&quot;: &#123; &quot;commandLineName&quot;: &quot;VideoDoc&quot; &#125;</span></span><br><span class="line"><span class="string">      &#125;</span></span><br><span class="line"><span class="string">    &#125;</span></span><br><span class="line"><span class="string">    &quot;&quot;&quot;</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 解析为 DOM（对象根）</span></span><br><span class="line">JObject obj = JObject.Parse(config);</span><br><span class="line"><span class="built_in">string</span> name = obj[<span class="string">&quot;profiles&quot;</span>]![<span class="string">&quot;project&quot;</span>]![<span class="string">&quot;commandLineName&quot;</span>]!.ToString();</span><br><span class="line"><span class="comment">// 或 SelectToken / JSONPath</span></span><br><span class="line"><span class="built_in">string</span> name2 = obj.SelectToken(<span class="string">&quot;profiles.project.commandLineName&quot;</span>)!.ToString();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 修改并输出</span></span><br><span class="line">obj[<span class="string">&quot;profiles&quot;</span>]![<span class="string">&quot;project&quot;</span>]![<span class="string">&quot;commandLineName&quot;</span>] = <span class="string">&quot;NewApp&quot;</span>;</span><br><span class="line">obj.ToString(Formatting.Indented).Dump();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 数组根</span></span><br><span class="line">JArray arr = JArray.Parse(<span class="string">&quot;&quot;&quot;[&#123;&quot;profiles&quot;:&#123;&quot;commandLineName&quot;:&quot;First&quot;&#125;&#125;]&quot;&quot;&quot;</span>);</span><br><span class="line">arr[<span class="number">0</span>][<span class="string">&quot;profiles&quot;</span>]![<span class="string">&quot;commandLineName&quot;</span>]!.ToString().Dump();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 动态构造 JObject</span></span><br><span class="line"><span class="keyword">var</span> built = <span class="keyword">new</span> JObject(</span><br><span class="line">    <span class="keyword">new</span> JProperty(<span class="string">&quot;name&quot;</span>, <span class="string">&quot;Tom&quot;</span>),</span><br><span class="line">    <span class="keyword">new</span> JProperty(<span class="string">&quot;skills&quot;</span>, <span class="keyword">new</span> JArray(<span class="string">&quot;C#&quot;</span>, <span class="string">&quot;JSON&quot;</span>)));</span><br><span class="line">built.ToString().Dump();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 更推荐：匿名类型生成 JSON（有语法提示与类型检查）</span></span><br><span class="line"><span class="built_in">string</span> generated = JsonConvert.SerializeObject(</span><br><span class="line">    <span class="keyword">new</span> &#123; name = <span class="string">&quot;John&quot;</span>, age = <span class="number">30</span>, address = <span class="keyword">new</span> &#123; city = <span class="string">&quot;Beijing&quot;</span> &#125; &#125;,</span><br><span class="line">    Formatting.Indented);</span><br></pre></td></tr></table></figure>
+
+<h3 id="八、BSON：二进制-JSON"><a href="#八、BSON：二进制-JSON" class="headerlink" title="八、BSON：二进制 JSON"></a>八、BSON：二进制 JSON</h3><ul>
+<li><strong>问题陈述</strong>：JSON 全以文本存储数值，<code>Newtonsoft.Json.Bson</code> 能提供什么额外能力？</li>
+<li><strong>机制</strong>：BSON 需额外安装 <code>Newtonsoft.Json.Bson</code> 包，用 <code>BsonWriter</code> / <code>BsonReader</code> 配合 <code>JsonSerializer</code> 读写 <code>.bson</code> 文件。它按真实二进制类型保存整数、浮点等，减少文本解析开销、通常体积更小，且不能直接用文本编辑器打开改配置（带来一点点「防手改」效果）。但体积并非绝对更小：例如值为 <code>1</code> 时 JSON 文本只占 1 字节，而 BSON 的 Int32 固定 4 字节，小数据场景反而可能更大。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> Newtonsoft.Json;</span><br><span class="line"><span class="keyword">using</span> Newtonsoft.Json.Bson;</span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> payload = <span class="keyword">new</span> &#123; Name = <span class="string">&quot;Tom&quot;</span>, Age = <span class="number">30</span>, Skills = <span class="keyword">new</span>[] &#123; <span class="string">&quot;C#&quot;</span>, <span class="string">&quot;JSON&quot;</span> &#125; &#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 写 BSON</span></span><br><span class="line"><span class="keyword">using</span> (<span class="keyword">var</span> fs = File.Create(<span class="string">&quot;data.bson&quot;</span>))</span><br><span class="line"><span class="keyword">using</span> (<span class="keyword">var</span> writer = <span class="keyword">new</span> BsonWriter(fs))</span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">new</span> JsonSerializer().Serialize(writer, payload);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 读 BSON</span></span><br><span class="line"><span class="keyword">using</span> (<span class="keyword">var</span> fs = File.OpenRead(<span class="string">&quot;data.bson&quot;</span>))</span><br><span class="line"><span class="keyword">using</span> (<span class="keyword">var</span> reader = <span class="keyword">new</span> BsonReader(fs))</span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">var</span> restored = <span class="keyword">new</span> JsonSerializer().Deserialize&lt;Dictionary&lt;<span class="built_in">string</span>, <span class="built_in">object</span>&gt;&gt;(reader);</span><br><span class="line">    restored![<span class="string">&quot;Name&quot;</span>].Dump();</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 对照：写文本 JSON</span></span><br><span class="line">File.WriteAllText(<span class="string">&quot;data.json&quot;</span>, JsonConvert.SerializeObject(payload, Formatting.Indented));</span><br></pre></td></tr></table></figure>
+
+<h2 id="可复用要点"><a href="#可复用要点" class="headerlink" title="可复用要点"></a>可复用要点</h2><ol>
+<li>ASP.NET Core / Minimal API 优先 <code>System.Text.Json</code>；独立应用或需要强定制（多态、转换器、回调、BSON）时 Newtonsoft.Json 仍非常顺手，性能差距通常不决定选型。</li>
+<li><code>JsonSerializerSettings</code> 四大常用项：<code>NamingStrategy</code>、<code>NullValueHandling.Ignore</code>、<code>StringEscapeHandling.Default</code>（保留中文）、<code>TypeNameHandling.Auto</code>（多态，序列化与反序列化必须用同一 settings）；<code>PopulateObject</code> 配合 <code>ObjectCreationHandling.Replace</code> 避免集合被追加。</li>
+<li>成员级定制用 <code>[JsonProperty]</code> / <code>[JsonIgnore]</code> / <code>[JsonObject(MemberSerialization.OptIn)]</code>，类型或属性级转换用 <code>[JsonConverter]</code>（<code>StringEnumConverter</code>、<code>IsoDateTimeConverter</code> 或自定义 <code>JsonConverter&lt;T&gt;</code>）。</li>
+<li>无强类型用 <code>JObject</code> / <code>JArray</code> / <code>JToken</code> 与 LINQ to JSON，生成 JSON 优先匿名类型；需要二进制存储时用 <code>BsonWriter</code>/<code>BsonReader</code>，但小数据未必更省空间；<code>[OnDeserialized]</code> 等回调适合自动注册事件或重建状态。</li>
+</ol>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/CSharp/" rel="tag"># CSharp</a>
+              <a href="/tags/DotNet/" rel="tag"># DotNet</a>
+              <a href="/tags/NewtonsoftJson/" rel="tag"># NewtonsoftJson</a>
+              <a href="/tags/JSON/" rel="tag"># JSON</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/25/Csharp/C#%E4%B8%AD%E7%9A%84%E5%8F%8D%E5%B0%84%E4%B8%8E%E7%89%B9%E6%80%A7%E5%A4%A7%E8%87%B4%E6%98%AF%E6%80%8E%E4%B9%88%E4%B8%80%E5%9B%9E%E4%BA%8B/" rel="prev" title="C#中的反射与特性大致是怎么一回事">
+                  <i class="fa fa-angle-left"></i> C#中的反射与特性大致是怎么一回事
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/27/Csharp/Rx.NET%E5%93%8D%E5%BA%94%E5%BC%8F%E7%BC%96%E7%A8%8B%E5%85%A5%E9%97%A8/" rel="next" title="Rx.NET响应式编程入门">
+                  Rx.NET响应式编程入门 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">434k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">6:34</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

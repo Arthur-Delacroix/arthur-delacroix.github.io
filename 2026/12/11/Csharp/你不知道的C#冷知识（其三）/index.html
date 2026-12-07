@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"arthur-delacroix.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.27.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12,"width":300},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"default"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="详细内容 说明：本片延续「冷门语法与用法」系列，示例代码按视频口播与 SharpLab &#x2F; LINQPad 8 演示语义还原。  一、[Conditional]：编译期直接删除方法调用 问题陈述：Debug.WriteLine 在 Debug 模式下会输出到调试窗口，切到 Release 后却消失，这是如何做到的？能否自定义类似机制？ 机制：System.Diagnostics.Condition">
+<meta property="og:type" content="article">
+<meta property="og:title" content="你不知道的C#冷知识（其三）">
+<meta property="og:url" content="https://arthur-delacroix.github.io/2026/12/11/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E4%B8%89%EF%BC%89/index.html">
+<meta property="og:site_name" content="Arthur&#39;s Blog">
+<meta property="og:description" content="详细内容 说明：本片延续「冷门语法与用法」系列，示例代码按视频口播与 SharpLab &#x2F; LINQPad 8 演示语义还原。  一、[Conditional]：编译期直接删除方法调用 问题陈述：Debug.WriteLine 在 Debug 模式下会输出到调试窗口，切到 Release 后却消失，这是如何做到的？能否自定义类似机制？ 机制：System.Diagnostics.Condition">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-11T07:23:40.000Z">
+<meta property="article:modified_time" content="2026-12-30T07:51:56.949Z">
+<meta property="article:author" content="Arthur Delacroix">
+<meta property="article:tag" content="CSharp">
+<meta property="article:tag" content="DotNet">
+<meta property="article:tag" content="LINQPad">
+<meta property="article:tag" content="Programming">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://arthur-delacroix.github.io/2026/12/11/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E4%B8%89%EF%BC%89/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://arthur-delacroix.github.io/2026/12/11/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E4%B8%89%EF%BC%89/","path":"2026/12/11/Csharp/你不知道的C#冷知识（其三）/","title":"你不知道的C#冷知识（其三）"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>你不知道的C#冷知识（其三） | Arthur's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@next-theme/pjax@0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lozad@1.16.0/dist/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/pjax.js" defer></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hexo-generator-searchdb@1.5.0/dist/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+
+
+  
+  <script data-pjax async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"none","js":{"url":"https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js","integrity":"sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI="}}</script>
+<script src="/js/third-party/math/mathjax.js" defer></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/quicklink@3.0.1/dist/quicklink.umd.js" integrity="sha256-44BednzIpUeQJcY8qtLyarFu0UCCTbgmWOvaoehiFQQ=" crossorigin="anonymous" defer></script>
+  <script class="next-config" data-name="quicklink" type="application/json">{"enable":true,"home":false,"archive":false,"delay":true,"timeout":3000,"priority":true,"ignores":null,"url":"https://arthur-delacroix.github.io/2026/12/11/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E4%B8%89%EF%BC%89/"}</script>
+  <script src="/js/third-party/quicklink.js" defer></script>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Arthur's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">56</span></a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">11</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">152</span></a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%AF%A6%E7%BB%86%E5%86%85%E5%AE%B9"><span class="nav-number">1.</span> <span class="nav-text">详细内容</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E3%80%81-Conditional-%EF%BC%9A%E7%BC%96%E8%AF%91%E6%9C%9F%E7%9B%B4%E6%8E%A5%E5%88%A0%E9%99%A4%E6%96%B9%E6%B3%95%E8%B0%83%E7%94%A8"><span class="nav-number">1.1.</span> <span class="nav-text">一、[Conditional]：编译期直接删除方法调用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8C%E3%80%81INumber-lt-T-gt-%EF%BC%9A%E7%BB%88%E4%BA%8E%E5%8F%AF%E4%BB%A5%E7%BA%A6%E6%9D%9F%E3%80%8C%E6%95%B0%E5%80%BC%E7%B1%BB%E5%9E%8B%E3%80%8D%E7%9A%84%E6%B3%9B%E5%9E%8B"><span class="nav-number">1.2.</span> <span class="nav-text">二、INumber&lt;T&gt;：终于可以约束「数值类型」的泛型</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E3%80%81global-%EF%BC%9A%E6%98%8E%E7%A1%AE%E4%BB%8E%E5%85%A8%E5%B1%80%E5%91%BD%E5%90%8D%E7%A9%BA%E9%97%B4%E8%A7%A3%E6%9E%90%E7%B1%BB%E5%9E%8B"><span class="nav-number">1.3.</span> <span class="nav-text">三、global::：明确从全局命名空间解析类型</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%9B%E3%80%81when-%E5%85%B3%E9%94%AE%E5%AD%97%EF%BC%9A%E5%BC%82%E5%B8%B8%E7%AD%9B%E9%80%89%E4%B8%8E-case-%E4%BA%8C%E6%AC%A1%E6%9D%A1%E4%BB%B6"><span class="nav-number">1.4.</span> <span class="nav-text">四、when 关键字：异常筛选与 case 二次条件</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%94%E3%80%81goto-%E4%B8%8D%E5%8F%AA%E6%98%AF%E8%B7%B3%E5%87%BA%E5%BE%AA%E7%8E%AF%EF%BC%8C%E8%BF%98%E8%83%BD%E8%B7%B3%E5%88%B0-case-default"><span class="nav-number">1.5.</span> <span class="nav-text">五、goto 不只是跳出循环，还能跳到 case &#x2F; default</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%AD%E3%80%81list-Count-gt-0%E3%80%81%E7%A9%BA%E5%80%BC%E4%B8%8E-required"><span class="nav-number">1.6.</span> <span class="nav-text">六、list?.Count &gt; 0、空值与 ! &#x2F; required</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%83%E3%80%81sealed-%E7%B1%BB%E4%B8%BA%E4%BD%95%E8%83%BD%E5%B8%A6%E6%9D%A5%E6%80%A7%E8%83%BD%E6%8F%90%E5%8D%87"><span class="nav-number">1.7.</span> <span class="nav-text">七、sealed 类为何能带来性能提升</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%AF%E5%A4%8D%E7%94%A8%E8%A6%81%E7%82%B9"><span class="nav-number">2.</span> <span class="nav-text">可复用要点</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Arthur Delacroix"
+      src="/images/avatar.gif">
+  <p class="site-author-name" itemprop="name">Arthur Delacroix</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">152</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">11</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">56</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/Arthur-Delacroix/arthur-delacroix.github.io" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;Arthur-Delacroix&#x2F;arthur-delacroix.github.io" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://space.bilibili.com/7176171" title="BiliBili → https:&#x2F;&#x2F;space.bilibili.com&#x2F;7176171" rel="noopener me" target="_blank"><i class="fas fa-play-circle fa-fw"></i></a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://arthur-delacroix.github.io/2026/12/11/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E4%B8%89%EF%BC%89/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Arthur Delacroix">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="你不知道的C#冷知识（其三） | Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          你不知道的C#冷知识（其三）
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-11 07:23:40" itemprop="dateCreated datePublished" datetime="2026-12-11T07:23:40+00:00">2026-12-11</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/" itemprop="url" rel="index"><span itemprop="name">CSharp</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/Programming/" itemprop="url" rel="index"><span itemprop="name">Programming</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>6.6k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>6 分钟</span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="详细内容"><a href="#详细内容" class="headerlink" title="详细内容"></a>详细内容</h2><blockquote>
+<p>说明：本片延续「冷门语法与用法」系列，示例代码按视频口播与 SharpLab / LINQPad 8 演示语义还原。</p>
+</blockquote>
+<h3 id="一、-Conditional-：编译期直接删除方法调用"><a href="#一、-Conditional-：编译期直接删除方法调用" class="headerlink" title="一、[Conditional]：编译期直接删除方法调用"></a>一、<code>[Conditional]</code>：编译期直接删除方法调用</h3><ul>
+<li><strong>问题陈述</strong>：<code>Debug.WriteLine</code> 在 Debug 模式下会输出到调试窗口，切到 Release 后却消失，这是如何做到的？能否自定义类似机制？</li>
+<li><strong>机制</strong>：<code>System.Diagnostics.ConditionalAttribute</code> 标注的方法，只有在定义了对应条件符号时才保留调用；否则编译器会<strong>直接删除该方法的调用指令</strong>（SharpLab 中可看到 Release 下 <code>C.M()</code> 调用消失）。.NET SDK 在 Debug 配置下自动定义了 <code>DEBUG</code> 符号，所以无需手动 <code>#define DEBUG</code>。</li>
+<li><strong>限制</strong>：被标注的方法<strong>必须返回 <code>void</code>**（否则返回值可能被赋给变量，无法安全删除调用）；标注在局部函数上时，该局部函数</strong>必须是 <code>static</code>**，以防它捕获/修改外部变量而让删除改变程序行为。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">define</span> ABC          // 自定义条件符号；也可在项目属性中定义</span></span><br><span class="line"><span class="keyword">using</span> System.Diagnostics;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">C</span></span><br><span class="line">&#123;</span><br><span class="line">    [<span class="meta">Conditional(<span class="string">&quot;DEBUG&quot;</span>)</span>]</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">M</span>()</span> =&gt; <span class="string">&quot;M called&quot;</span>.Dump();</span><br><span class="line"></span><br><span class="line">    [<span class="meta">Conditional(<span class="string">&quot;ABC&quot;</span>)</span>]</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">M2</span>()</span> =&gt; <span class="string">&quot;M2 called&quot;</span>.Dump();</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">var</span> c = <span class="keyword">new</span> C();</span><br><span class="line">    c.M();           <span class="comment">// Debug 配置下保留，Release 配置下调用被删除</span></span><br><span class="line">    c.M2();          <span class="comment">// 因定义了 ABC 而保留</span></span><br><span class="line"></span><br><span class="line">    <span class="built_in">int</span> x = <span class="number">1</span>;</span><br><span class="line">    <span class="comment">// static 局部函数：保证不捕获外部变量，才能加 [Conditional]</span></span><br><span class="line">    [<span class="meta">Conditional(<span class="string">&quot;DEBUG&quot;</span>)</span>]</span><br><span class="line">    <span class="function"><span class="keyword">static</span> <span class="keyword">void</span> <span class="title">LocalFoo</span>()</span> =&gt; <span class="string">&quot;LocalFoo&quot;</span>.Dump();</span><br><span class="line">    LocalFoo();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="二、INumber-lt-T-gt-：终于可以约束「数值类型」的泛型"><a href="#二、INumber-lt-T-gt-：终于可以约束「数值类型」的泛型" class="headerlink" title="二、INumber&lt;T&gt;：终于可以约束「数值类型」的泛型"></a>二、<code>INumber&lt;T&gt;</code>：终于可以约束「数值类型」的泛型</h3><ul>
+<li><strong>问题陈述</strong>：过去写泛型方法时，几乎无法约束 <code>T</code> 必须是 <code>int</code> / <code>double</code> / <code>decimal</code> 等数值类型，只能在方法体里逐个类型判断。</li>
+<li><strong>机制</strong>：C# 11 / .NET 7 引入 <code>System.Numerics.INumber&lt;T&gt;</code>，.NET 内置数值类型均已实现该接口。它不只能作 <code>where T : INumber&lt;T&gt;</code> 约束，还提供 <code>Parse</code>、<code>TryParse</code>、<code>Max</code>、<code>Min</code>、<code>One</code>、<code>Zero</code> 等静态抽象成员。其父接口 <code>INumberBase&lt;T&gt;</code> 中甚至出现了 <code>static abstract</code> / <code>static virtual</code> 属性与方法（含默认实现），是 .NET 接口能力持续增强的代表。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System.Numerics;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">static</span> T <span class="title">AddOne</span>&lt;<span class="title">T</span>&gt;(<span class="params">T <span class="keyword">value</span></span>) <span class="keyword">where</span> T : INumber&lt;T&gt;</span></span><br><span class="line">    =&gt; <span class="keyword">value</span> + T.One;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    AddOne(<span class="number">1</span>).Dump();        <span class="comment">// 2</span></span><br><span class="line">    AddOne(<span class="number">1.0</span>).Dump();      <span class="comment">// 2</span></span><br><span class="line">    AddOne(<span class="number">1.0</span>m).Dump();     <span class="comment">// 2.0</span></span><br><span class="line">    <span class="comment">// AddOne(&quot;1&quot;);          // 编译错误：string 不能转换为 INumber&lt;T&gt;</span></span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">static</span> T <span class="title">ParseOrZero</span>&lt;<span class="title">T</span>&gt;(<span class="params"><span class="built_in">string</span> s</span>) <span class="keyword">where</span> T : INumber&lt;T&gt;</span></span><br><span class="line">        =&gt; T.TryParse(s, <span class="literal">null</span>, <span class="keyword">out</span> <span class="keyword">var</span> v) ? v : T.Zero;</span><br><span class="line"></span><br><span class="line">    ParseOrZero&lt;<span class="built_in">int</span>&gt;(<span class="string">&quot;42&quot;</span>).Dump();      <span class="comment">// 42</span></span><br><span class="line">    T.Max(<span class="number">3</span>, <span class="number">5</span>).Dump();                 <span class="comment">// 5</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="三、global-：明确从全局命名空间解析类型"><a href="#三、global-：明确从全局命名空间解析类型" class="headerlink" title="三、global::：明确从全局命名空间解析类型"></a>三、<code>global::</code>：明确从全局命名空间解析类型</h3><ul>
+<li><strong>问题陈述</strong>：如果在当前类中碰巧定义了名为 <code>System</code> 的类或名为 <code>Console</code> 的常量，<code>Console.WriteLine</code> / <code>System.Console.WriteLine</code> 都会被遮蔽而失效。</li>
+<li><strong>机制</strong>：C# 借鉴 C++ 的 <code>::</code>，提供 <code>global::</code> 限定符，强制从全局命名空间开始查找。源生成器（如 CommunityToolkit.Mvvm 的 <code>[ObservableProperty]</code> 生成代码）大量使用 <code>global::System...</code>，正是为了防止用户自定义的同名类型破坏生成代码的编译。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title">Program</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">const</span> <span class="built_in">int</span> Console = <span class="number">1</span>;                 <span class="comment">// 遮蔽 System.Console</span></span><br><span class="line">    <span class="keyword">class</span> <span class="title">System</span> &#123; &#125;                       <span class="comment">// 遮蔽全局 System 命名空间</span></span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="comment">// Console.WriteLine(&quot;hi&quot;);        // 编译错误：Console 现在是 int 常量</span></span><br><span class="line">        <span class="comment">// System.Console.WriteLine(&quot;hi&quot;); // 编译错误：System 现在是内部类</span></span><br><span class="line">        <span class="keyword">global</span>::System.Console.WriteLine(<span class="string">&quot;hi&quot;</span>); <span class="comment">// 正确，强制从全局命名空间解析</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="四、when-关键字：异常筛选与-case-二次条件"><a href="#四、when-关键字：异常筛选与-case-二次条件" class="headerlink" title="四、when 关键字：异常筛选与 case 二次条件"></a>四、<code>when</code> 关键字：异常筛选与 <code>case</code> 二次条件</h3><ul>
+<li><strong>问题陈述</strong>：<code>catch</code> 中想按异常内容决定是否捕获；<code>switch case</code> 模式匹配后还想追加额外条件判断。</li>
+<li><strong>机制</strong>：<ul>
+<li>C# 6 起 <code>catch (Exception e) when (...)</code> 做异常筛选，条件不满足时该 <code>catch</code> 根本不进入，继续向外传播或尝试后续 <code>catch</code>；</li>
+<li>C# 7 起 <code>case 模式 when (条件):</code> 在模式匹配成功后追加筛选；<code>switch (a, b)</code> 会把 <code>a, b</code> 临时组成元组进行模式匹配；</li>
+<li>switch 表达式中同样可以在 <code>模式 =&gt; 表达式</code> 里使用 <code>when</code>。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System.Net.Http;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// ① catch 异常筛选（C# 6）</span></span><br><span class="line">    <span class="keyword">try</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">new</span> HttpClient().GetStringAsync(<span class="string">&quot;http://example.com&quot;</span>).Wait();</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">catch</span> (HttpRequestException e) <span class="keyword">when</span> (e.Message.Contains(<span class="string">&quot;301&quot;</span>))</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="string">&quot;重定向类异常&quot;</span>.Dump();</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">catch</span> (HttpRequestException e) <span class="keyword">when</span> (e.Message.Contains(<span class="string">&quot;404&quot;</span>))</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="string">&quot;未找到资源&quot;</span>.Dump();</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">catch</span> (Exception e)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="string">$&quot;其他异常：<span class="subst">&#123;e.Message&#125;</span>&quot;</span>.Dump();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// ② switch case 的 when 筛选（C# 7）</span></span><br><span class="line">    <span class="built_in">int</span> a = <span class="number">3</span>, b = <span class="number">3</span>;</span><br><span class="line">    <span class="keyword">switch</span> (a, b)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">case</span> (&gt; <span class="number">0</span>, &gt; <span class="number">0</span>) <span class="keyword">when</span> (a == b):</span><br><span class="line">            <span class="string">&quot;两个相等的正数&quot;</span>.Dump();</span><br><span class="line">            <span class="keyword">break</span>;</span><br><span class="line">        <span class="keyword">case</span> (&gt; <span class="number">0</span>, &gt; <span class="number">0</span>):</span><br><span class="line">            <span class="string">&quot;两个不同的正数&quot;</span>.Dump();</span><br><span class="line">            <span class="keyword">break</span>;</span><br><span class="line">        <span class="literal">default</span>:</span><br><span class="line">            <span class="string">&quot;其他情况&quot;</span>.Dump();</span><br><span class="line">            <span class="keyword">break</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// ③ switch 表达式中使用 when</span></span><br><span class="line">    <span class="keyword">var</span> desc = (a, b) <span class="keyword">switch</span></span><br><span class="line">    &#123;</span><br><span class="line">        (&gt; <span class="number">0</span>, &gt; <span class="number">0</span>) <span class="keyword">when</span> a == b =&gt; <span class="string">&quot;相等的正数&quot;</span>,</span><br><span class="line">        (&gt; <span class="number">0</span>, &gt; <span class="number">0</span>) =&gt; <span class="string">&quot;不同的正数&quot;</span>,</span><br><span class="line">        _ =&gt; <span class="string">&quot;其他&quot;</span></span><br><span class="line">    &#125;;</span><br><span class="line">    desc.Dump();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="五、goto-不只是跳出循环，还能跳到-case-default"><a href="#五、goto-不只是跳出循环，还能跳到-case-default" class="headerlink" title="五、goto 不只是跳出循环，还能跳到 case / default"></a>五、<code>goto</code> 不只是跳出循环，还能跳到 <code>case</code> / <code>default</code></h3><ul>
+<li><strong>问题陈述</strong>：C# 不支持 C++ 那样 case 穿透（fall-through）；多层循环用布尔 flag 提前退出又较啰嗦。</li>
+<li><strong>机制</strong>：<code>goto</code> 除了跳到自定义标签一次性跳出多层循环，还可以跳到 <code>default:</code> 或 <code>case 常量:</code> 标签，从而模拟 case 穿透。<strong>限制</strong>：目标必须是 <code>default</code> 或 <code>case 常量</code>，不能跳到模式匹配的 <code>case</code>（如 <code>case Program p:</code>）。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// ① 用标签一次性跳出双层循环</span></span><br><span class="line">    <span class="keyword">for</span> (<span class="built_in">int</span> i = <span class="number">0</span>; i &lt; <span class="number">10</span>; i++)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">for</span> (<span class="built_in">int</span> j = <span class="number">0</span>; j &lt; <span class="number">10</span>; j++)</span><br><span class="line">        &#123;</span><br><span class="line">            <span class="keyword">if</span> (i == <span class="number">3</span> &amp;&amp; j == <span class="number">5</span>) <span class="keyword">goto</span> END;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">END:</span><br><span class="line">    <span class="string">&quot;跳出双层循环&quot;</span>.Dump();</span><br><span class="line"></span><br><span class="line">    <span class="comment">// ② goto default：命中条件后顺便执行 default 逻辑</span></span><br><span class="line">    <span class="built_in">string</span>[] <span class="keyword">args</span> = &#123; &#125;;</span><br><span class="line">    <span class="keyword">switch</span> (<span class="keyword">args</span>.Length)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">case</span> <span class="number">0</span>:</span><br><span class="line">            <span class="string">&quot;No arguments&quot;</span>.Dump();</span><br><span class="line">            <span class="keyword">goto</span> <span class="literal">default</span>;</span><br><span class="line">        <span class="literal">default</span>:</span><br><span class="line">            <span class="string">&quot;Arguments switched&quot;</span>.Dump();</span><br><span class="line">            <span class="keyword">break</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// ③ goto 到常量 case 可以，到模式匹配 case 不行</span></span><br><span class="line">    <span class="built_in">object</span> obj = <span class="number">1</span>;</span><br><span class="line">    <span class="keyword">switch</span> (obj)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">case</span> <span class="number">1</span>:</span><br><span class="line">            <span class="string">&quot;case 1&quot;</span>.Dump();</span><br><span class="line">            <span class="keyword">break</span>;</span><br><span class="line">        <span class="literal">default</span>:</span><br><span class="line">            <span class="keyword">goto</span> <span class="keyword">case</span> <span class="number">1</span>;   <span class="comment">// 合法：目标是常量 case</span></span><br><span class="line">        <span class="comment">// case Program p: ...  // 若用模式匹配，则不能被 goto 跳转</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="六、list-Count-gt-0、空值与-required"><a href="#六、list-Count-gt-0、空值与-required" class="headerlink" title="六、list?.Count &gt; 0、空值与 ! / required"></a>六、<code>list?.Count &gt; 0</code>、空值与 <code>!</code> / <code>required</code></h3><ul>
+<li><strong>问题陈述</strong>：判断列表非空且含元素通常写 <code>if (list is not null &amp;&amp; list.Count &gt; 0)</code>，能否合并？可空引用类型的波浪线又如何与 <code>!</code>、<code>required</code> 配合？</li>
+<li><strong>机制</strong>：<ul>
+<li><code>list?.Count</code> 在 <code>list</code> 为 <code>null</code> 时短路返回 <code>int?</code> 的 <code>null</code>；而 <strong><code>int?</code> 与 <code>int</code> 的大小比较（<code>&lt;</code>、<code>&gt;</code>、<code>&lt;=</code>、<code>&gt;=</code>、<code>==</code>）在任何情况下都返回 <code>false</code>（<code>!=</code> 返回 <code>true</code>）</strong>，所以 <code>list?.Count &gt; 0</code> 同时完成了「非空」和「有元素」两个判断；</li>
+<li><code>?</code> 标注引用类型可为 <code>null</code>，编译器据此给出流分析警告；</li>
+<li><code>!</code> 是 <strong>null-forgiving operator（空值容忍运算符）</strong>，仅影响编译期流分析，告诉编译器「我保证这里不为空」，运行时不做任何检查，滥用会使空引用保护失效；</li>
+<li><code>required</code>（C# 11）要求调用方必须在对象初始化器中为成员赋值，可替代在构造函数中显式初始化。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#nullable enable</span></span><br><span class="line"><span class="keyword">using</span> System.Collections.Generic;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">Program</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Message = <span class="literal">null</span>!;        <span class="comment">// 用 ! 告诉编译器：会通过 Init 等方式赋值</span></span><br><span class="line"></span><br><span class="line">    [<span class="meta">SetsRequiredMembers</span>]</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">Program</span>()</span> =&gt; Init();</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">required</span> <span class="built_in">string</span> Title &#123; <span class="keyword">get</span>; <span class="keyword">init</span>; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">void</span> <span class="title">Init</span>()</span> =&gt; Message = <span class="string">&quot;initialized&quot;</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">Demo</span> : <span class="title">IFoo</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="built_in">string</span> <span class="title">GetMessage</span>()</span> =&gt; <span class="literal">null</span>!;  <span class="comment">// 违背接口非空约定，仅压制警告，运行时危险</span></span><br><span class="line">&#125;</span><br><span class="line"><span class="keyword">interface</span> <span class="title">IFoo</span> &#123; <span class="function"><span class="built_in">string</span> <span class="title">GetMessage</span>()</span>; &#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    List&lt;<span class="built_in">int</span>&gt;? list = <span class="literal">null</span>;</span><br><span class="line">    (list?.Count &gt; <span class="number">0</span>).Dump();     <span class="comment">// false，合并了空引用判断与 Count &gt; 0</span></span><br><span class="line">    (list?.Count != <span class="number">0</span>).Dump();    <span class="comment">// true：null != 0 恒为 true</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">var</span> p = <span class="keyword">new</span> Program &#123; Title = <span class="string">&quot;hello&quot;</span> &#125;;  <span class="comment">// required 成员必须在初始化器中赋值</span></span><br><span class="line">    p.Message.Length.Dump();</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">void</span> <span class="title">Foo</span>(<span class="params"><span class="built_in">string</span> message</span>)</span> =&gt; message.Length.Dump();</span><br><span class="line">    Foo(<span class="literal">null</span>!);                   <span class="comment">// 单元测试中故意传 null 时压制警告</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="七、sealed-类为何能带来性能提升"><a href="#七、sealed-类为何能带来性能提升" class="headerlink" title="七、sealed 类为何能带来性能提升"></a>七、<code>sealed</code> 类为何能带来性能提升</h3><ul>
+<li><strong>问题陈述</strong>：<code>sealed</code> 通常被理解为「禁止继承」，但视频通过 Benchmark 说明它还能显著影响调用与类型判断性能。</li>
+<li><strong>机制</strong>：虚方法调用需查虚方法表（vtable）以确定实际实现；类型检查/转换也需判断继承链。JIT 发现类型是 <code>sealed</code> 时即可确定「不可能再有子类」，无需继续沿继承链向下查找（类似搜索剪枝），因此无论是调用重写虚方法还是做 <code>is</code> 类型判断，密封子类的表现都<strong>显著优于</strong>未密封子类。Kotlin 等较年轻语言因此默认类不可继承，需要显式写 <code>open</code>。</li>
+<li><strong>完整示例代码（Benchmark 结构还原）</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title">Base</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">virtual</span> <span class="built_in">int</span> <span class="title">GetValue</span>()</span> =&gt; <span class="number">1</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">OpenClass</span> : <span class="title">Base</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">override</span> <span class="built_in">int</span> <span class="title">GetValue</span>()</span> =&gt; <span class="number">2</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">sealed</span> <span class="keyword">class</span> <span class="title">SealedClass</span> : <span class="title">Base</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">override</span> <span class="built_in">int</span> <span class="title">GetValue</span>()</span> =&gt; <span class="number">3</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// Benchmark 对比（使用 BenchmarkDotNet）：</span></span><br><span class="line"><span class="comment">// ① 通过 Base 引用调用虚方法：new OpenClass().GetValue() vs new SealedClass().GetValue()</span></span><br><span class="line"><span class="comment">// ② 类型判断：obj is OpenClass vs obj is SealedClass</span></span><br><span class="line"><span class="comment">// 结果：SealedClass 在两组对比中均显著更快</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    Base open = <span class="keyword">new</span> OpenClass();</span><br><span class="line">    Base closed = <span class="keyword">new</span> SealedClass();</span><br><span class="line">    open.GetValue().Dump();      <span class="comment">// 2</span></span><br><span class="line">    closed.GetValue().Dump();    <span class="comment">// 3</span></span><br><span class="line">    (closed <span class="keyword">is</span> SealedClass).Dump();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="可复用要点"><a href="#可复用要点" class="headerlink" title="可复用要点"></a>可复用要点</h2><ol>
+<li><code>[Conditional(&quot;DEBUG&quot;)]</code> 在编译期删除调用，适合调试/日志辅助方法；只能在 <code>void</code> 方法上使用，局部函数还须 <code>static</code>。</li>
+<li><code>where T : INumber&lt;T&gt;</code> 让泛型数值约束与通用算术成为可能，替代过去的类型分支判断。</li>
+<li>源生成器或易发生命名冲突的场景用 <code>global::</code> 锁定全局命名空间。</li>
+<li><code>when</code> 让异常筛选与模式匹配的条件表达更精确。</li>
+<li><code>goto case 常量</code> / <code>goto default</code> 可在有限范围内模拟 C++ 的 case 穿透，但不能跳到模式匹配 case。</li>
+<li><code>list?.Count &gt; 0</code> 借助「<code>int?</code> 与 <code>int</code> 比较恒为 false」的特性安全合并判空与判长度；<code>!</code> 只是编译期抑制警告，需慎用。</li>
+<li>明确不再被继承的类加 <code>sealed</code>，既表达设计意图，也给 JIT 提供虚方法分派与类型检查的优化机会。</li>
+</ol>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/CSharp/" rel="tag"># CSharp</a>
+              <a href="/tags/DotNet/" rel="tag"># DotNet</a>
+              <a href="/tags/Programming/" rel="tag"># Programming</a>
+              <a href="/tags/LINQPad/" rel="tag"># LINQPad</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/10/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E4%BA%8C%EF%BC%89/" rel="prev" title="你不知道的C#冷知识（其二）">
+                  <i class="fa fa-angle-left"></i> 你不知道的C#冷知识（其二）
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/12/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E5%9B%9B%EF%BC%89/" rel="next" title="你不知道的C#冷知识（其四）">
+                  你不知道的C#冷知识（其四） <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">434k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">6:34</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

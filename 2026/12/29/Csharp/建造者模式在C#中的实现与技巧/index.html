@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"arthur-delacroix.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.27.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12,"width":300},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"default"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="详细内容一、基本概念：将复杂对象的构建过程与其表示分离 问题陈述：一个对象由多个部分（子对象、配置、参数）组成，无法一次性构造完成；如果允许调用方直接 new 后逐个赋值，就容易漏配、错配，且同一个构建流程难以产出不同配置的实例。 机制：建造者模式的定义是「将复杂对象的构建过程与其表示分离，使得相同的构建过程可以创建不同的表示」。拆解来看： 复杂对象：包含多个部分，需要分步骤构建； 构建：把各个部">
+<meta property="og:type" content="article">
+<meta property="og:title" content="建造者模式在C#中的实现与技巧">
+<meta property="og:url" content="https://arthur-delacroix.github.io/2026/12/29/Csharp/%E5%BB%BA%E9%80%A0%E8%80%85%E6%A8%A1%E5%BC%8F%E5%9C%A8C#%E4%B8%AD%E7%9A%84%E5%AE%9E%E7%8E%B0%E4%B8%8E%E6%8A%80%E5%B7%A7/index.html">
+<meta property="og:site_name" content="Arthur&#39;s Blog">
+<meta property="og:description" content="详细内容一、基本概念：将复杂对象的构建过程与其表示分离 问题陈述：一个对象由多个部分（子对象、配置、参数）组成，无法一次性构造完成；如果允许调用方直接 new 后逐个赋值，就容易漏配、错配，且同一个构建流程难以产出不同配置的实例。 机制：建造者模式的定义是「将复杂对象的构建过程与其表示分离，使得相同的构建过程可以创建不同的表示」。拆解来看： 复杂对象：包含多个部分，需要分步骤构建； 构建：把各个部">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-29T16:27:29.000Z">
+<meta property="article:modified_time" content="2026-12-30T07:51:56.949Z">
+<meta property="article:author" content="Arthur Delacroix">
+<meta property="article:tag" content="BuilderPattern">
+<meta property="article:tag" content="CSharp">
+<meta property="article:tag" content="DesignPatterns">
+<meta property="article:tag" content="DotNet">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://arthur-delacroix.github.io/2026/12/29/Csharp/%E5%BB%BA%E9%80%A0%E8%80%85%E6%A8%A1%E5%BC%8F%E5%9C%A8C#%E4%B8%AD%E7%9A%84%E5%AE%9E%E7%8E%B0%E4%B8%8E%E6%8A%80%E5%B7%A7/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://arthur-delacroix.github.io/2026/12/29/Csharp/%E5%BB%BA%E9%80%A0%E8%80%85%E6%A8%A1%E5%BC%8F%E5%9C%A8C#%E4%B8%AD%E7%9A%84%E5%AE%9E%E7%8E%B0%E4%B8%8E%E6%8A%80%E5%B7%A7/","path":"2026/12/29/Csharp/建造者模式在C#中的实现与技巧/","title":"建造者模式在C#中的实现与技巧"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>建造者模式在C#中的实现与技巧 | Arthur's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@next-theme/pjax@0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lozad@1.16.0/dist/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/pjax.js" defer></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hexo-generator-searchdb@1.5.0/dist/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+
+
+  
+  <script data-pjax async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"none","js":{"url":"https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js","integrity":"sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI="}}</script>
+<script src="/js/third-party/math/mathjax.js" defer></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/quicklink@3.0.1/dist/quicklink.umd.js" integrity="sha256-44BednzIpUeQJcY8qtLyarFu0UCCTbgmWOvaoehiFQQ=" crossorigin="anonymous" defer></script>
+  <script class="next-config" data-name="quicklink" type="application/json">{"enable":true,"home":false,"archive":false,"delay":true,"timeout":3000,"priority":true,"ignores":null,"url":"https://arthur-delacroix.github.io/2026/12/29/Csharp/%E5%BB%BA%E9%80%A0%E8%80%85%E6%A8%A1%E5%BC%8F%E5%9C%A8C#%E4%B8%AD%E7%9A%84%E5%AE%9E%E7%8E%B0%E4%B8%8E%E6%8A%80%E5%B7%A7/"}</script>
+  <script src="/js/third-party/quicklink.js" defer></script>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Arthur's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">56</span></a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">11</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">152</span></a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%AF%A6%E7%BB%86%E5%86%85%E5%AE%B9"><span class="nav-number">1.</span> <span class="nav-text">详细内容</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%EF%BC%9A%E5%B0%86%E5%A4%8D%E6%9D%82%E5%AF%B9%E8%B1%A1%E7%9A%84%E6%9E%84%E5%BB%BA%E8%BF%87%E7%A8%8B%E4%B8%8E%E5%85%B6%E8%A1%A8%E7%A4%BA%E5%88%86%E7%A6%BB"><span class="nav-number">1.1.</span> <span class="nav-text">一、基本概念：将复杂对象的构建过程与其表示分离</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E6%B5%81%E5%BC%8F-API-%E4%B8%8E%E5%BB%BA%E9%80%A0%E8%80%85%E6%A8%A1%E5%BC%8F%E7%9A%84%E5%85%B3%E7%B3%BB%EF%BC%88%E7%BB%8F%E5%85%B8%E8%AF%AF%E5%8C%BA%EF%BC%89"><span class="nav-number">1.2.</span> <span class="nav-text">二、流式 API 与建造者模式的关系（经典误区）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E5%AE%9E%E6%88%98%E4%B8%80%EF%BC%9AFileDialogFilterBuilder%EF%BC%88%E6%9C%80%E5%9F%BA%E7%A1%80%E7%9A%84-return-this%EF%BC%89"><span class="nav-number">1.3.</span> <span class="nav-text">三、实战一：FileDialogFilterBuilder（最基础的 return this）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E5%AE%9E%E6%88%98%E4%BA%8C%EF%BC%9A%E5%88%86%E9%98%B6%E6%AE%B5%E6%8E%A5%E5%8F%A3%E7%BA%A6%E6%9D%9F%E7%9A%84-ClientBuilder%EF%BC%88%E5%BC%95%E5%AF%BC%E4%B8%8E%E9%99%90%E5%88%B6%E8%B0%83%E7%94%A8%E9%A1%BA%E5%BA%8F%EF%BC%89"><span class="nav-number">1.4.</span> <span class="nav-text">四、实战二：分阶段接口约束的 ClientBuilder（引导与限制调用顺序）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E5%AE%9E%E6%88%98%E4%B8%89%EF%BC%9A%E5%AD%90%E5%BB%BA%E9%80%A0%E8%80%85-%E5%B5%8C%E5%A5%97%E7%B1%BB%EF%BC%88Computer-Hardware-Peripherals%EF%BC%89"><span class="nav-number">1.5.</span> <span class="nav-text">五、实战三：子建造者 + 嵌套类（Computer &#x2F; Hardware &#x2F; Peripherals）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E6%80%BB%E7%BB%93%E4%B8%8E%E8%AE%BE%E8%AE%A1%E5%8F%96%E8%88%8D"><span class="nav-number">1.6.</span> <span class="nav-text">六、总结与设计取舍</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%AF%E5%A4%8D%E7%94%A8%E8%A6%81%E7%82%B9"><span class="nav-number">2.</span> <span class="nav-text">可复用要点</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Arthur Delacroix"
+      src="/images/avatar.gif">
+  <p class="site-author-name" itemprop="name">Arthur Delacroix</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">152</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">11</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">56</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/Arthur-Delacroix/arthur-delacroix.github.io" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;Arthur-Delacroix&#x2F;arthur-delacroix.github.io" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://space.bilibili.com/7176171" title="BiliBili → https:&#x2F;&#x2F;space.bilibili.com&#x2F;7176171" rel="noopener me" target="_blank"><i class="fas fa-play-circle fa-fw"></i></a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://arthur-delacroix.github.io/2026/12/29/Csharp/%E5%BB%BA%E9%80%A0%E8%80%85%E6%A8%A1%E5%BC%8F%E5%9C%A8C#%E4%B8%AD%E7%9A%84%E5%AE%9E%E7%8E%B0%E4%B8%8E%E6%8A%80%E5%B7%A7/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Arthur Delacroix">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="建造者模式在C#中的实现与技巧 | Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          建造者模式在C#中的实现与技巧
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-29 16:27:29" itemprop="dateCreated datePublished" datetime="2026-12-29T16:27:29+00:00">2026-12-29</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/DesignPatterns/" itemprop="url" rel="index"><span itemprop="name">DesignPatterns</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/DesignPatterns/CSharp/" itemprop="url" rel="index"><span itemprop="name">CSharp</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>9.8k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>9 分钟</span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="详细内容"><a href="#详细内容" class="headerlink" title="详细内容"></a>详细内容</h2><h3 id="一、基本概念：将复杂对象的构建过程与其表示分离"><a href="#一、基本概念：将复杂对象的构建过程与其表示分离" class="headerlink" title="一、基本概念：将复杂对象的构建过程与其表示分离"></a>一、基本概念：将复杂对象的构建过程与其表示分离</h3><ul>
+<li><strong>问题陈述</strong>：一个对象由多个部分（子对象、配置、参数）组成，无法一次性构造完成；如果允许调用方直接 <code>new</code> 后逐个赋值，就容易漏配、错配，且同一个构建流程难以产出不同配置的实例。</li>
+<li><strong>机制</strong>：建造者模式的定义是「将复杂对象的构建过程与其表示分离，使得相同的构建过程可以创建不同的表示」。拆解来看：<ul>
+<li><strong>复杂对象</strong>：包含多个部分，需要分步骤构建；</li>
+<li><strong>构建</strong>：把各个部分逐步组装起来的过程；</li>
+<li><strong>不同的表示</strong>：最终对象呈现出的具体形态与配置——调用同样的一系列方法，传入不同参数，最终得到作用完全不同的对象。</li>
+</ul>
+</li>
+<li><strong>完整示例代码（经典汽车建造者 vs Serilog 实际形态）</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 经典教科书形态：显式 set / add / build</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">Car</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span>? Color &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span>? Engine &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line">    <span class="keyword">public</span> List&lt;<span class="built_in">string</span>&gt; Features &#123; <span class="keyword">get</span>; &#125; = <span class="keyword">new</span>();</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">CarBuilder</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">readonly</span> Car _car = <span class="keyword">new</span>();</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">SetColor</span>(<span class="params"><span class="built_in">string</span> color</span>)</span> =&gt; _car.Color = color;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">SetEngine</span>(<span class="params"><span class="built_in">string</span> engine</span>)</span> =&gt; _car.Engine = engine;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">AddFeature</span>(<span class="params"><span class="built_in">string</span> feature</span>)</span> =&gt; _car.Features.Add(feature);</span><br><span class="line">    <span class="function"><span class="keyword">public</span> Car <span class="title">Build</span>()</span> =&gt; _car;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> builder = <span class="keyword">new</span> CarBuilder();</span><br><span class="line">builder.SetColor(<span class="string">&quot;Red&quot;</span>);</span><br><span class="line">builder.SetEngine(<span class="string">&quot;V8&quot;</span>);</span><br><span class="line">builder.AddFeature(<span class="string">&quot;Sunroof&quot;</span>);</span><br><span class="line">Car car = builder.Build();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 实际框架中的建造者：名字是 LoggerConfiguration，终点是 CreateLogger</span></span><br><span class="line"><span class="keyword">using</span> Serilog;</span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> logger = <span class="keyword">new</span> LoggerConfiguration()</span><br><span class="line">    .MinimumLevel.Debug()</span><br><span class="line">    .WriteTo.Console()</span><br><span class="line">    .WriteTo.File(<span class="string">&quot;app.log&quot;</span>)</span><br><span class="line">    .Filter.ByExcluding(<span class="string">&quot;SourceContext = &#x27;Microsoft.*&#x27;&quot;</span>)</span><br><span class="line">    .CreateLogger();</span><br></pre></td></tr></table></figure>
+
+<h3 id="二、流式-API-与建造者模式的关系（经典误区）"><a href="#二、流式-API-与建造者模式的关系（经典误区）" class="headerlink" title="二、流式 API 与建造者模式的关系（经典误区）"></a>二、流式 API 与建造者模式的关系（经典误区）</h3><ul>
+<li><strong>问题陈述</strong>：很多人看到 <code>new Builder().A().B().Build()</code> 就断定「流式 API = 建造者模式」，或者反过来认为建造者模式一定要链式调用。</li>
+<li><strong>机制</strong>：流式 API（Fluent API）是一种<strong>编程风格</strong>，允许方法链式调用，靠的是每个方法返回一个可继续调用方法的对象（通常是 <code>return this</code>），使代码更简洁易读。建造者模式是一种<strong>设计模式</strong>，关注复杂对象的分步构建。二者有交集但互不等价：<ul>
+<li>建造者<strong>未必流式</strong>：<code>CarBuilder</code> 的 <code>void SetColor(...)</code>、<code>WebApplicationBuilder</code> 的命令式配置、<code>StringBuilder</code> 在循环里调用 <code>AppendLine</code> 都不是链式；</li>
+<li>流式<strong>未必是建造者</strong>：LINQ 的 <code>Where → OrderBy → Select → ToList</code>、EF Core 的 <code>DbSet.Where(...)</code> 只是查询表达式，没有「构建并产出一个复杂配置对象」的语义。</li>
+</ul>
+</li>
+<li><strong>完整示例代码（非流式的建造者与流式的非建造者对照）</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 1) 建造者但不流式：WebApplicationBuilder / StringBuilder 循环</span></span><br><span class="line"><span class="keyword">var</span> webBuilder = WebApplication.CreateBuilder(<span class="keyword">args</span>);</span><br><span class="line">webBuilder.Configuration.AddJsonFile(<span class="string">&quot;appsettings.json&quot;</span>);</span><br><span class="line">webBuilder.Services.AddDbContext&lt;AppDbContext&gt;();</span><br><span class="line">webBuilder.Services.AddControllers();</span><br><span class="line"><span class="keyword">var</span> app = webBuilder.Build();</span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> sb = <span class="keyword">new</span> StringBuilder();</span><br><span class="line">sb.AppendLine(<span class="string">&quot;Header&quot;</span>);</span><br><span class="line"><span class="keyword">for</span> (<span class="built_in">int</span> i = <span class="number">0</span>; i &lt; <span class="number">3</span>; i++)</span><br><span class="line">&#123;</span><br><span class="line">    sb.AppendLine(<span class="string">$&quot;Row <span class="subst">&#123;i&#125;</span>&quot;</span>);   <span class="comment">// 分步追加，而非链式</span></span><br><span class="line">&#125;</span><br><span class="line"><span class="built_in">string</span> text = sb.ToString();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 2) 流式但不是建造者：LINQ / EF Core 查询链</span></span><br><span class="line"><span class="keyword">var</span> titles = dbContext.Orders</span><br><span class="line">    .Where(o =&gt; o.Total &gt; <span class="number">100</span>)</span><br><span class="line">    .OrderBy(o =&gt; o.CreatedAt)</span><br><span class="line">    .Select(o =&gt; o.Title)</span><br><span class="line">    .ToList();</span><br></pre></td></tr></table></figure>
+
+<h3 id="三、实战一：FileDialogFilterBuilder（最基础的-return-this）"><a href="#三、实战一：FileDialogFilterBuilder（最基础的-return-this）" class="headerlink" title="三、实战一：FileDialogFilterBuilder（最基础的 return this）"></a>三、实战一：FileDialogFilterBuilder（最基础的 <code>return this</code>）</h3><ul>
+<li><strong>问题陈述</strong>：WinForms / WPF 的打开文件对话框需要形如 <code>图片文件(*.jpg;*.png)|*.jpg;*.png|所有文件(*.*)|*.*</code> 的 Filter 字符串，手写容易漏掉括号提示、分隔符或 <code>*.</code> 前缀。</li>
+<li><strong>机制</strong>：用 <code>FilterEntry</code> 记录「显示名 + 模式串」，内部 <code>List&lt;FilterEntry&gt;</code> 累积每一步的配置；<code>AddFilter</code>、<code>AddAllFiles</code> 均返回 <code>this</code> 以支持链式调用；<code>Build()</code> 统一拼接成最终字符串，把「格式细节」封装在建造者里。构造完成后可进一步加输入校验（空数组、<code>null</code>、重复 <code>DisplayName</code>、扩展名大小写与前缀归一化）。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">public</span> <span class="keyword">record</span> <span class="title">FilterEntry</span>(<span class="params"><span class="built_in">string</span> DisplayName, <span class="built_in">string</span> Pattern</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">override</span> <span class="built_in">string</span> <span class="title">ToString</span>()</span> =&gt; <span class="string">$&quot;<span class="subst">&#123;DisplayName&#125;</span>(<span class="subst">&#123;Pattern&#125;</span>)|<span class="subst">&#123;Pattern&#125;</span>&quot;</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">FileDialogFilterBuilder</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">readonly</span> List&lt;FilterEntry&gt; _filters = <span class="keyword">new</span>();</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> FileDialogFilterBuilder <span class="title">AddFilter</span>(<span class="params"><span class="built_in">string</span> displayName, <span class="keyword">params</span> <span class="built_in">string</span>[] extensions</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">string</span> pattern = <span class="built_in">string</span>.Join(<span class="string">&quot;;&quot;</span>, extensions</span><br><span class="line">            .Select(e =&gt; <span class="string">$&quot;*.<span class="subst">&#123;e.TrimStart(<span class="string">&#x27;.&#x27;</span>).Trim().ToLowerInvariant()&#125;</span>&quot;</span>));</span><br><span class="line">        _filters.Add(<span class="keyword">new</span> FilterEntry(displayName, pattern));</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">this</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> FileDialogFilterBuilder <span class="title">AddAllFiles</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        _filters.Add(<span class="keyword">new</span> FilterEntry(<span class="string">&quot;所有文件&quot;</span>, <span class="string">&quot;*.*&quot;</span>));</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">this</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="built_in">string</span> <span class="title">Build</span>()</span></span><br><span class="line">        =&gt; <span class="built_in">string</span>.Join(<span class="string">&quot;|&quot;</span>, _filters.Select(f =&gt; f.ToString()));</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="built_in">string</span> filter = <span class="keyword">new</span> FileDialogFilterBuilder()</span><br><span class="line">    .AddFilter(<span class="string">&quot;图片文件&quot;</span>, <span class="string">&quot;jpg&quot;</span>, <span class="string">&quot;png&quot;</span>, <span class="string">&quot;bmp&quot;</span>)</span><br><span class="line">    .AddFilter(<span class="string">&quot;文本文件&quot;</span>, <span class="string">&quot;txt&quot;</span>, <span class="string">&quot;md&quot;</span>)</span><br><span class="line">    .AddAllFiles()</span><br><span class="line">    .Build();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 图片文件(*.jpg;*.png;*.bmp)|*.jpg;*.png;*.bmp|文本文件(*.txt;*.md)|*.txt;*.md|所有文件(*.*)|*.*</span></span><br><span class="line">openFileDialog.Filter = filter;</span><br></pre></td></tr></table></figure>
+
+<h3 id="四、实战二：分阶段接口约束的-ClientBuilder（引导与限制调用顺序）"><a href="#四、实战二：分阶段接口约束的-ClientBuilder（引导与限制调用顺序）" class="headerlink" title="四、实战二：分阶段接口约束的 ClientBuilder（引导与限制调用顺序）"></a>四、实战二：分阶段接口约束的 ClientBuilder（引导与限制调用顺序）</h3><ul>
+<li><strong>问题陈述</strong>：用最朴素的 <code>return this</code> 实现 <code>ClientBuilder</code> 时，调用方可以跳过必填项（如用户名、密码）、重复调用同一配置、或以任意顺序调用，导致构建出的对象状态非法。</li>
+<li><strong>机制</strong>：把建造者的返回类型由具体类改为<strong>阶段性接口</strong>。<code>Create()</code> 只返回 <code>IClientBuilder</code>（仅暴露 <code>WithUsername</code>），调用后返回 <code>IUsernameBuilder</code>（仅暴露 <code>WithPassword</code>），再之后才进入 <code>IOptionalConfigBuilder</code>（暴露所有可选配置与 <code>Build</code>）。实现上仍然 <code>return this</code>，只是通过接口做了隐式转换，对外收窄可见方法集，从而「强制步骤 + 限定顺序」。同时用 <code>internal</code> 构造与 <code>internal set</code>（或把 Builder 作为嵌套类）阻止外部直接 <code>new Client</code>。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">sealed</span> <span class="keyword">class</span> <span class="title">Client</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Username &#123; <span class="keyword">get</span>; <span class="keyword">internal</span> <span class="keyword">set</span>; &#125; = <span class="string">&quot;&quot;</span>;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Password &#123; <span class="keyword">get</span>; <span class="keyword">internal</span> <span class="keyword">set</span>; &#125; = <span class="string">&quot;&quot;</span>;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> Timeout &#123; <span class="keyword">get</span>; <span class="keyword">internal</span> <span class="keyword">set</span>; &#125; = <span class="number">30</span>;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> RetryCount &#123; <span class="keyword">get</span>; <span class="keyword">internal</span> <span class="keyword">set</span>; &#125; = <span class="number">3</span>;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">bool</span> EnableLogging &#123; <span class="keyword">get</span>; <span class="keyword">internal</span> <span class="keyword">set</span>; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">internal</span> <span class="title">Client</span>()</span> &#123; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> IClientBuilder <span class="title">Create</span>()</span> =&gt; <span class="keyword">new</span> ClientBuilder();</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">override</span> <span class="built_in">string</span> <span class="title">ToString</span>()</span></span><br><span class="line">        =&gt; <span class="string">$&quot;User=<span class="subst">&#123;Username&#125;</span>, Timeout=<span class="subst">&#123;Timeout&#125;</span>, Retry=<span class="subst">&#123;RetryCount&#125;</span>, Log=<span class="subst">&#123;EnableLogging&#125;</span>&quot;</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">interface</span> <span class="title">IClientBuilder</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function">IUsernameBuilder <span class="title">WithUsername</span>(<span class="params"><span class="built_in">string</span> username</span>)</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">interface</span> <span class="title">IUsernameBuilder</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function">IOptionalConfigBuilder <span class="title">WithPassword</span>(<span class="params"><span class="built_in">string</span> password</span>)</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">interface</span> <span class="title">IOptionalConfigBuilder</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function">IOptionalConfigBuilder <span class="title">WithTimeout</span>(<span class="params"><span class="built_in">int</span> seconds</span>)</span>;</span><br><span class="line">    <span class="function">IOptionalConfigBuilder <span class="title">WithRetryCount</span>(<span class="params"><span class="built_in">int</span> count</span>)</span>;</span><br><span class="line">    <span class="function">IOptionalConfigBuilder <span class="title">EnableLogging</span>()</span>;</span><br><span class="line">    <span class="function">Client <span class="title">Build</span>()</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">internal</span> <span class="keyword">sealed</span> <span class="keyword">class</span> <span class="title">ClientBuilder</span> :</span><br><span class="line">    <span class="title">IClientBuilder</span>, <span class="title">IUsernameBuilder</span>, <span class="title">IOptionalConfigBuilder</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">readonly</span> Client _client = <span class="keyword">new</span>();</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> IUsernameBuilder <span class="title">WithUsername</span>(<span class="params"><span class="built_in">string</span> username</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">if</span> (<span class="built_in">string</span>.IsNullOrWhiteSpace(username))</span><br><span class="line">            <span class="keyword">throw</span> <span class="keyword">new</span> ArgumentException(<span class="string">&quot;用户名不能为空&quot;</span>, <span class="keyword">nameof</span>(username));</span><br><span class="line">        _client.Username = username;</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">this</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> IOptionalConfigBuilder <span class="title">WithPassword</span>(<span class="params"><span class="built_in">string</span> password</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">if</span> (<span class="built_in">string</span>.IsNullOrWhiteSpace(password))</span><br><span class="line">            <span class="keyword">throw</span> <span class="keyword">new</span> ArgumentException(<span class="string">&quot;密码不能为空&quot;</span>, <span class="keyword">nameof</span>(password));</span><br><span class="line">        _client.Password = password;</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">this</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> IOptionalConfigBuilder <span class="title">WithTimeout</span>(<span class="params"><span class="built_in">int</span> seconds</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">if</span> (seconds &lt;= <span class="number">0</span>) <span class="keyword">throw</span> <span class="keyword">new</span> ArgumentOutOfRangeException(<span class="keyword">nameof</span>(seconds));</span><br><span class="line">        _client.Timeout = seconds;</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">this</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> IOptionalConfigBuilder <span class="title">WithRetryCount</span>(<span class="params"><span class="built_in">int</span> count</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">if</span> (count &lt; <span class="number">0</span>) <span class="keyword">throw</span> <span class="keyword">new</span> ArgumentOutOfRangeException(<span class="keyword">nameof</span>(count));</span><br><span class="line">        _client.RetryCount = count;</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">this</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> IOptionalConfigBuilder <span class="title">EnableLogging</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        _client.EnableLogging = <span class="literal">true</span>;</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">this</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> Client <span class="title">Build</span>()</span> =&gt; _client;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 必须先设置用户名、再设置密码；其余可选</span></span><br><span class="line">Client client = Client.Create()</span><br><span class="line">    .WithUsername(<span class="string">&quot;alice&quot;</span>)</span><br><span class="line">    .WithPassword(<span class="string">&quot;secret&quot;</span>)</span><br><span class="line">    .WithTimeout(<span class="number">60</span>)</span><br><span class="line">    .EnableLogging()</span><br><span class="line">    .Build();</span><br></pre></td></tr></table></figure>
+
+<h3 id="五、实战三：子建造者-嵌套类（Computer-Hardware-Peripherals）"><a href="#五、实战三：子建造者-嵌套类（Computer-Hardware-Peripherals）" class="headerlink" title="五、实战三：子建造者 + 嵌套类（Computer / Hardware / Peripherals）"></a>五、实战三：子建造者 + 嵌套类（Computer / Hardware / Peripherals）</h3><ul>
+<li><strong>问题陈述</strong>：像 Serilog 那样需要多层分组配置（<code>.MinimumLevel.Debug()</code>、<code>.WriteTo.Console()</code>、<code>.Filter...</code>）时，单一建造者的方法会爆炸，需要把复杂对象拆成多个子部分分别构建，并支持在子建造者之间跳转及调用 <code>Build()</code>。</li>
+<li><strong>机制</strong>：<code>ComputerBuilder</code> 持有 <code>HardwareBuilder</code> 与 <code>PeripheralBuilder</code> 两个只读子建造者属性（仅 <code>get</code>）；子建造者保存 <code>parentBuilder</code> 引用，把配置写回父建造者的私有字段；子建造者通过父引用的属性（如 <code>parentBuilder.Peripherals</code>）实现跨分组跳转；<code>Build()</code> 收敛到父建造者的私有方法，供各子建造者委托调用，避免重复实现（DRY）。由于子建造者是嵌套类，可访问外层 <code>private</code> 成员，因此父建造者 <code>Build()</code> 可设为 <code>private</code>；也可用扩展方法进一步解耦。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">public</span> <span class="keyword">sealed</span> <span class="keyword">record</span> <span class="title">Computer</span>(<span class="params"></span></span></span><br><span class="line"><span class="params"><span class="function">    <span class="built_in">string</span> Cpu, <span class="built_in">int</span> RamGb, <span class="built_in">string</span> Gpu, <span class="built_in">int</span> StorageGb, <span class="built_in">string</span>[] Peripherals</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">override</span> <span class="built_in">string</span> <span class="title">ToString</span>()</span></span><br><span class="line">        =&gt; <span class="string">$&quot;CPU=<span class="subst">&#123;Cpu&#125;</span>, RAM=<span class="subst">&#123;RamGb&#125;</span>G, GPU=<span class="subst">&#123;Gpu&#125;</span>, SSD=<span class="subst">&#123;StorageGb&#125;</span>G, &quot;</span> +</span><br><span class="line">           <span class="string">$&quot;外设=[<span class="subst">&#123;<span class="built_in">string</span>.Join(<span class="string">&quot;, &quot;</span>, Peripherals)&#125;</span>]&quot;</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">sealed</span> <span class="keyword">class</span> <span class="title">ComputerBuilder</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="built_in">string</span> _cpu = <span class="string">&quot;&quot;</span>;</span><br><span class="line">    <span class="keyword">private</span> <span class="built_in">int</span> _ramGb;</span><br><span class="line">    <span class="keyword">private</span> <span class="built_in">string</span> _gpu = <span class="string">&quot;&quot;</span>;</span><br><span class="line">    <span class="keyword">private</span> <span class="built_in">int</span> _storageGb;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">readonly</span> List&lt;<span class="built_in">string</span>&gt; _peripherals = <span class="keyword">new</span>();</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> HardwareBuilder Hardware &#123; <span class="keyword">get</span>; &#125;</span><br><span class="line">    <span class="keyword">public</span> PeripheralBuilder Peripherals &#123; <span class="keyword">get</span>; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">ComputerBuilder</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        Hardware = <span class="keyword">new</span> HardwareBuilder(<span class="keyword">this</span>);</span><br><span class="line">        Peripherals = <span class="keyword">new</span> PeripheralBuilder(<span class="keyword">this</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 唯一的 Build 实现，供外部与各子建造者共用（DRY）</span></span><br><span class="line">    <span class="function"><span class="keyword">private</span> Computer <span class="title">Build</span>()</span> =&gt; <span class="keyword">new</span>(</span><br><span class="line">        _cpu, _ramGb, _gpu, _storageGb, _peripherals.ToArray());</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">sealed</span> <span class="keyword">class</span> <span class="title">HardwareBuilder</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">private</span> <span class="keyword">readonly</span> ComputerBuilder _parent;</span><br><span class="line">        <span class="function"><span class="keyword">internal</span> <span class="title">HardwareBuilder</span>(<span class="params">ComputerBuilder parent</span>)</span> =&gt; _parent = parent;</span><br><span class="line"></span><br><span class="line">        <span class="function"><span class="keyword">public</span> HardwareBuilder <span class="title">WithCpu</span>(<span class="params"><span class="built_in">string</span> cpu</span>)</span> &#123; _parent._cpu = cpu; <span class="keyword">return</span> <span class="keyword">this</span>; &#125;</span><br><span class="line">        <span class="function"><span class="keyword">public</span> HardwareBuilder <span class="title">WithRam</span>(<span class="params"><span class="built_in">int</span> gb</span>)</span> &#123; _parent._ramGb = gb; <span class="keyword">return</span> <span class="keyword">this</span>; &#125;</span><br><span class="line">        <span class="function"><span class="keyword">public</span> HardwareBuilder <span class="title">WithGpu</span>(<span class="params"><span class="built_in">string</span> gpu</span>)</span> &#123; _parent._gpu = gpu; <span class="keyword">return</span> <span class="keyword">this</span>; &#125;</span><br><span class="line">        <span class="function"><span class="keyword">public</span> HardwareBuilder <span class="title">WithStorage</span>(<span class="params"><span class="built_in">int</span> gb</span>)</span> &#123; _parent._storageGb = gb; <span class="keyword">return</span> <span class="keyword">this</span>; &#125;</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 从硬件分组跳转到外设分组</span></span><br><span class="line">        <span class="keyword">public</span> PeripheralBuilder Peripherals =&gt; _parent.Peripherals;</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 只配置硬件也可以结束构建</span></span><br><span class="line">        <span class="function"><span class="keyword">public</span> Computer <span class="title">Build</span>()</span> =&gt; _parent.Build();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">sealed</span> <span class="keyword">class</span> <span class="title">PeripheralBuilder</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">private</span> <span class="keyword">readonly</span> ComputerBuilder _parent;</span><br><span class="line">        <span class="function"><span class="keyword">internal</span> <span class="title">PeripheralBuilder</span>(<span class="params">ComputerBuilder parent</span>)</span> =&gt; _parent = parent;</span><br><span class="line"></span><br><span class="line">        <span class="function"><span class="keyword">public</span> PeripheralBuilder <span class="title">Add</span>(<span class="params"><span class="built_in">string</span> device</span>)</span></span><br><span class="line">        &#123;</span><br><span class="line">            _parent._peripherals.Add(device);</span><br><span class="line">            <span class="keyword">return</span> <span class="keyword">this</span>;</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">public</span> HardwareBuilder Hardware =&gt; _parent.Hardware;</span><br><span class="line">        <span class="function"><span class="keyword">public</span> Computer <span class="title">Build</span>()</span> =&gt; _parent.Build();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 分组链式配置，最后在任意分组调用 Build</span></span><br><span class="line">Computer superPc = <span class="keyword">new</span> ComputerBuilder()</span><br><span class="line">    .Hardware</span><br><span class="line">        .WithCpu(<span class="string">&quot;i9&quot;</span>)</span><br><span class="line">        .WithRam(<span class="number">64</span>)</span><br><span class="line">        .WithGpu(<span class="string">&quot;RTX 5080&quot;</span>)</span><br><span class="line">        .WithStorage(<span class="number">2048</span>)</span><br><span class="line">    .Peripherals</span><br><span class="line">        .Add(<span class="string">&quot;Dell 显示器&quot;</span>)</span><br><span class="line">        .Add(<span class="string">&quot;Cherry 机械键盘&quot;</span>)</span><br><span class="line">        .Add(<span class="string">&quot;Logitech 鼠标&quot;</span>)</span><br><span class="line">    .Build();</span><br><span class="line"></span><br><span class="line">Computer poorPc = <span class="keyword">new</span> ComputerBuilder()</span><br><span class="line">    .Hardware</span><br><span class="line">        .WithCpu(<span class="string">&quot;i3&quot;</span>)</span><br><span class="line">        .WithRam(<span class="number">8</span>)</span><br><span class="line">        .WithGpu(<span class="string">&quot;集成显卡&quot;</span>)</span><br><span class="line">        .Build();</span><br></pre></td></tr></table></figure>
+
+<h3 id="六、总结与设计取舍"><a href="#六、总结与设计取舍" class="headerlink" title="六、总结与设计取舍"></a>六、总结与设计取舍</h3><ul>
+<li><strong>核心目的</strong>：建造者服务于「复杂对象的构建」以及「对构建过程的必要引导与限制」，而非炫技。</li>
+<li><strong>三种可选复杂度</strong>：简单 <code>return this</code> → 分阶段接口约束 → 子建造者分组，按实际需求选择，简单方式满足需求就没有必要复杂化。</li>
+<li><strong>性能与频率</strong>：由建造者创建的对象通常不在高频路径上（如 Serilog 配置、ASP.NET Core Host，程序启动时构建一次即用整个生命周期，<code>StringBuilder</code> 等轻量构建器是例外），因此建造者实现本身的 GC 开销与「优雅程度」一般无需过度打磨；若确实需要高频创建对象，应考虑原型模式、工厂模式等。</li>
+<li><strong>封装要点</strong>：<code>private</code> / <code>internal</code> / 嵌套类访问级别需要仔细设计；即使把 <code>Build()</code> 统一收拢，也应在必要时于 <code>Build()</code> 中做最终一致性校验，防止调用方绕过阶段接口。</li>
+</ul>
+<h2 id="可复用要点"><a href="#可复用要点" class="headerlink" title="可复用要点"></a>可复用要点</h2><ol>
+<li>建造者模式 = 「复杂对象 + 分步构建 + 统一出口 <code>Build()</code>」；流式 API 只是链式调用风格，二者有交集但互不等价（LINQ 是流式而非建造者，<code>WebApplicationBuilder</code> 是建造者而非流式）。</li>
+<li><code>return this</code> 是最基础的链式实现；要强制必填项与调用顺序，就改用分阶段接口作为返回类型（实现上依然 <code>return this</code>，只是对外隐式收窄）。</li>
+<li>复杂对象可按部分拆成子建造者，用父建造者引用回写状态、用属性实现分组跳转，并把 <code>Build()</code> 收敛到父建造者一处，保证 DRY。</li>
+<li>建造者通常为最终产物服务、不高频创建，不必过度追求建造者自身实现的优雅与极致性能；高频创建场景应改考虑工厂或原型模式。</li>
+</ol>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/CSharp/" rel="tag"># CSharp</a>
+              <a href="/tags/DotNet/" rel="tag"># DotNet</a>
+              <a href="/tags/DesignPatterns/" rel="tag"># DesignPatterns</a>
+              <a href="/tags/BuilderPattern/" rel="tag"># BuilderPattern</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/28/Csharp/%E8%A3%85%E9%A5%B0%E5%99%A8%E6%A8%A1%E5%BC%8F%E5%9C%A8C#%E4%B8%AD%E7%9A%84%E5%AE%9E%E7%8E%B0%E4%B8%8E%E6%8A%80%E5%B7%A7/" rel="prev" title="装饰器模式在C#中的实现与技巧">
+                  <i class="fa fa-angle-left"></i> 装饰器模式在C#中的实现与技巧
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/30/Csharp/%E6%A1%A5%E6%8E%A5%E6%A8%A1%E5%BC%8F%E5%9C%A8C#%E4%B8%AD%E7%9A%84%E5%AE%9E%E7%8E%B0%E4%B8%8E%E6%8A%80%E5%B7%A7/" rel="next" title="桥接模式在C#中的实现与技巧">
+                  桥接模式在C#中的实现与技巧 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">434k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">6:34</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

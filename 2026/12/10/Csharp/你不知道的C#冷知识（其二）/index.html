@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"arthur-delacroix.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.27.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12,"width":300},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"default"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="详细内容 说明：本片开场强调，这些内容是「冷门语法与用法」分享，并非规范写法或最佳实践推荐。以下示例代码按视频口播与画面语义还原，个别数值与标识符已按可编译形式整理。  一、索引与范围：Index 与 Range（C# 8） 问题陈述：访问数组最后一个元素以前要写 arr.Length - 1（或 LINQ 的 Last()），截取中间一段要写 arr.Skip(...).Take(...) 或手">
+<meta property="og:type" content="article">
+<meta property="og:title" content="你不知道的C#冷知识（其二）">
+<meta property="og:url" content="https://arthur-delacroix.github.io/2026/12/10/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E4%BA%8C%EF%BC%89/index.html">
+<meta property="og:site_name" content="Arthur&#39;s Blog">
+<meta property="og:description" content="详细内容 说明：本片开场强调，这些内容是「冷门语法与用法」分享，并非规范写法或最佳实践推荐。以下示例代码按视频口播与画面语义还原，个别数值与标识符已按可编译形式整理。  一、索引与范围：Index 与 Range（C# 8） 问题陈述：访问数组最后一个元素以前要写 arr.Length - 1（或 LINQ 的 Last()），截取中间一段要写 arr.Skip(...).Take(...) 或手">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-10T15:36:40.000Z">
+<meta property="article:modified_time" content="2026-12-30T07:51:56.949Z">
+<meta property="article:author" content="Arthur Delacroix">
+<meta property="article:tag" content="CSharp">
+<meta property="article:tag" content="DotNet">
+<meta property="article:tag" content="LINQPad">
+<meta property="article:tag" content="Programming">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://arthur-delacroix.github.io/2026/12/10/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E4%BA%8C%EF%BC%89/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://arthur-delacroix.github.io/2026/12/10/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E4%BA%8C%EF%BC%89/","path":"2026/12/10/Csharp/你不知道的C#冷知识（其二）/","title":"你不知道的C#冷知识（其二）"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>你不知道的C#冷知识（其二） | Arthur's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@next-theme/pjax@0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lozad@1.16.0/dist/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/pjax.js" defer></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hexo-generator-searchdb@1.5.0/dist/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+
+
+  
+  <script data-pjax async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"none","js":{"url":"https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js","integrity":"sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI="}}</script>
+<script src="/js/third-party/math/mathjax.js" defer></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/quicklink@3.0.1/dist/quicklink.umd.js" integrity="sha256-44BednzIpUeQJcY8qtLyarFu0UCCTbgmWOvaoehiFQQ=" crossorigin="anonymous" defer></script>
+  <script class="next-config" data-name="quicklink" type="application/json">{"enable":true,"home":false,"archive":false,"delay":true,"timeout":3000,"priority":true,"ignores":null,"url":"https://arthur-delacroix.github.io/2026/12/10/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E4%BA%8C%EF%BC%89/"}</script>
+  <script src="/js/third-party/quicklink.js" defer></script>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Arthur's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">56</span></a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">11</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">152</span></a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%AF%A6%E7%BB%86%E5%86%85%E5%AE%B9"><span class="nav-number">1.</span> <span class="nav-text">详细内容</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E7%B4%A2%E5%BC%95%E4%B8%8E%E8%8C%83%E5%9B%B4%EF%BC%9AIndex-%E4%B8%8E-Range%EF%BC%88C-8%EF%BC%89"><span class="nav-number">1.1.</span> <span class="nav-text">一、索引与范围：Index 与 Range（C# 8）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E6%95%B0%E5%AD%97%E5%AD%97%E9%9D%A2%E9%87%8F%E5%88%86%E9%9A%94%E7%AC%A6-%EF%BC%88C-7-0%EF%BC%89"><span class="nav-number">1.2.</span> <span class="nav-text">二、数字字面量分隔符 _（C# 7.0）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E7%A9%BA%E5%8C%BF%E5%90%8D%E7%B1%BB%E5%9E%8B-new-%E5%8F%AF%E5%BD%93%E4%BD%9C-object-%E7%94%A8%E4%BA%8E%E7%BA%BF%E7%A8%8B%E9%94%81"><span class="nav-number">1.3.</span> <span class="nav-text">三、空匿名类型 new { } 可当作 object 用于线程锁</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E5%88%A4%E6%96%AD%E5%AD%97%E7%AC%A6%E4%B8%B2%E5%8C%85%E5%90%AB%EF%BC%9AIndexOf-%E5%B9%B6%E4%B8%8D%E6%AF%94-Contains-%E5%BF%AB"><span class="nav-number">1.4.</span> <span class="nav-text">四、判断字符串包含：IndexOf 并不比 Contains 快</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E6%A8%A1%E5%BC%8F%E5%8C%B9%E9%85%8D%E4%B8%AD%E7%9A%84-and-or-not%EF%BC%88C-9-11%EF%BC%89"><span class="nav-number">1.5.</span> <span class="nav-text">五、模式匹配中的 and &#x2F; or &#x2F; not（C# 9 &#x2F; 11）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%AD%E3%80%81static-%E5%B1%80%E9%83%A8%E5%87%BD%E6%95%B0%E4%B8%8E-static-lambda"><span class="nav-number">1.6.</span> <span class="nav-text">六、static 局部函数与 static  lambda</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%83%E3%80%81Visual-Studio-%E8%B0%83%E8%AF%95%E7%9B%B8%E5%85%B3%E7%9A%84%E4%B8%89%E4%B8%AA%E7%89%B9%E6%80%A7"><span class="nav-number">1.7.</span> <span class="nav-text">七、Visual Studio 调试相关的三个特性</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%AF%E5%A4%8D%E7%94%A8%E8%A6%81%E7%82%B9"><span class="nav-number">2.</span> <span class="nav-text">可复用要点</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Arthur Delacroix"
+      src="/images/avatar.gif">
+  <p class="site-author-name" itemprop="name">Arthur Delacroix</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">152</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">11</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">56</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/Arthur-Delacroix/arthur-delacroix.github.io" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;Arthur-Delacroix&#x2F;arthur-delacroix.github.io" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://space.bilibili.com/7176171" title="BiliBili → https:&#x2F;&#x2F;space.bilibili.com&#x2F;7176171" rel="noopener me" target="_blank"><i class="fas fa-play-circle fa-fw"></i></a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://arthur-delacroix.github.io/2026/12/10/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E4%BA%8C%EF%BC%89/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Arthur Delacroix">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="你不知道的C#冷知识（其二） | Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          你不知道的C#冷知识（其二）
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-10 15:36:40" itemprop="dateCreated datePublished" datetime="2026-12-10T15:36:40+00:00">2026-12-10</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/" itemprop="url" rel="index"><span itemprop="name">CSharp</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/Programming/" itemprop="url" rel="index"><span itemprop="name">Programming</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>5.8k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>5 分钟</span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="详细内容"><a href="#详细内容" class="headerlink" title="详细内容"></a>详细内容</h2><blockquote>
+<p>说明：本片开场强调，这些内容是「冷门语法与用法」分享，并非规范写法或最佳实践推荐。以下示例代码按视频口播与画面语义还原，个别数值与标识符已按可编译形式整理。</p>
+</blockquote>
+<h3 id="一、索引与范围：Index-与-Range（C-8）"><a href="#一、索引与范围：Index-与-Range（C-8）" class="headerlink" title="一、索引与范围：Index 与 Range（C# 8）"></a>一、索引与范围：<code>Index</code> 与 <code>Range</code>（C# 8）</h3><ul>
+<li><strong>问题陈述</strong>：访问数组最后一个元素以前要写 <code>arr.Length - 1</code>（或 LINQ 的 <code>Last()</code>），截取中间一段要写 <code>arr.Skip(...).Take(...)</code> 或手动计算下标，可读性差。</li>
+<li><strong>机制</strong>：C# 8 引入 <code>Indices and Ranges</code>。<code>^1</code> 表示倒数第一个（一个 <code>Index</code>，<code>IsFromEnd = true</code>）；<code>1..4</code> 表示一个 <code>Range</code>，含 <code>Start</code> 与 <code>End</code> 两个 <code>Index</code>；<code>^</code> 在作为一元前缀时是「从末尾算起」，与二元按位异或运算符 <code>5 ^ 10 = 15</code> 不是一回事。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="built_in">int</span>[] arr = &#123; <span class="number">0</span>, <span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>, <span class="number">6</span>, <span class="number">7</span>, <span class="number">8</span>, <span class="number">9</span> &#125;;</span><br><span class="line"></span><br><span class="line">    arr[^<span class="number">1</span>].Dump();      <span class="comment">// 9，等价于 arr[arr.Length - 1]</span></span><br><span class="line">    arr[<span class="number">1.</span><span class="number">.4</span>].Dump();    <span class="comment">// 1, 2, 3</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// Index 与 Range 可以单独声明并观察其属性</span></span><br><span class="line">    Index i = ^<span class="number">5</span>;</span><br><span class="line">    i.Dump();            <span class="comment">// IsFromEnd = true, Value = 5</span></span><br><span class="line"></span><br><span class="line">    Range r1 = <span class="number">1.</span><span class="number">.5</span>;</span><br><span class="line">    r1.Dump();           <span class="comment">// Start(1, IsFromEnd=false), End(5, IsFromEnd=false)</span></span><br><span class="line"></span><br><span class="line">    Range r2 = ..^<span class="number">1</span>;     <span class="comment">// 省略起点，终点为倒数第一个</span></span><br><span class="line">    r2.Dump();           <span class="comment">// Start(0, IsFromEnd=false), End(1, IsFromEnd=true)</span></span><br><span class="line"></span><br><span class="line">    Range r3 = ..;       <span class="comment">// 起点终点都省略</span></span><br><span class="line">    r3.Dump();           <span class="comment">// Start(0), End(0)</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// 注意区分：^ 作为一元索引 vs 二元按位异或</span></span><br><span class="line">    (<span class="number">5</span> ^ <span class="number">10</span>).Dump();     <span class="comment">// 15（0101 ^ 1010 = 1111）</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>**延伸示例：给 <code>Range</code> 扩展 <code>GetEnumerator</code>，让 <code>0..10</code> 可直接 <code>foreach</code>**（视频随后指出这种写法需自行加约束，否则用户传入 <code>^5..</code> 等从末尾起算的范围时语义不清、可能运行出错）：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System.Collections;</span><br><span class="line"></span><br><span class="line"><span class="keyword">static</span> <span class="keyword">class</span> <span class="title">RangeExtensions</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> IEnumerator <span class="title">GetEnumerator</span>(<span class="params"><span class="keyword">this</span> Range range</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">if</span> (range.Start.IsFromEnd || range.End.IsFromEnd)</span><br><span class="line">            <span class="keyword">throw</span> <span class="keyword">new</span> ArgumentException(<span class="string">&quot;不支持从末尾起算的范围&quot;</span>);</span><br><span class="line"></span><br><span class="line">        <span class="keyword">for</span> (<span class="built_in">int</span> i = range.Start.Value; i &lt; range.End.Value; i++)</span><br><span class="line">            <span class="keyword">yield</span> <span class="keyword">return</span> i;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">foreach</span> (<span class="keyword">var</span> i <span class="keyword">in</span> <span class="number">0.</span><span class="number">.10</span>)</span><br><span class="line">        i.Dump();        <span class="comment">// 0 1 2 3 4 5 6 7 8 9</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>开放问题</strong>：若范围是 <code>10..0</code>（终点小于起点），应报错还是自动反向遍历，取决于设计取舍。</li>
+</ul>
+<h3 id="二、数字字面量分隔符-（C-7-0）"><a href="#二、数字字面量分隔符-（C-7-0）" class="headerlink" title="二、数字字面量分隔符 _（C# 7.0）"></a>二、数字字面量分隔符 <code>_</code>（C# 7.0）</h3><ul>
+<li><strong>问题陈述</strong>：很长的数字字面量（如十亿级）可读性差，难以一眼数清位数。</li>
+<li><strong>机制</strong>：在数字中任意插入下划线仅用于提升可读性，对数值本身无任何影响；整数、小数、二进制数都适用。英文习惯按三位分组（<code>1_000_000_000</code>），中文习惯可按四位分组（<code>10_0000_0000</code>）。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="built_in">int</span> big = <span class="number">1</span>_000_000_000;         <span class="comment">// one billion，按三位分隔</span></span><br><span class="line">    <span class="built_in">int</span> bigCn = <span class="number">10</span>_0000_0000;        <span class="comment">// 按四位分隔，值相同</span></span><br><span class="line">    big.Dump();</span><br><span class="line">    bigCn.Dump();</span><br><span class="line"></span><br><span class="line">    <span class="built_in">double</span> pi = <span class="number">3.141</span>_592_653_5;     <span class="comment">// 小数同样可用下划线</span></span><br><span class="line">    pi.Dump();</span><br><span class="line"></span><br><span class="line">    <span class="built_in">int</span> binary = <span class="number">0b0010</span>_1100;        <span class="comment">// 二进制每四位分隔</span></span><br><span class="line">    binary.Dump();                   <span class="comment">// 44</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="三、空匿名类型-new-可当作-object-用于线程锁"><a href="#三、空匿名类型-new-可当作-object-用于线程锁" class="headerlink" title="三、空匿名类型 new { } 可当作 object 用于线程锁"></a>三、空匿名类型 <code>new { }</code> 可当作 <code>object</code> 用于线程锁</h3><ul>
+<li><strong>问题陈述</strong>：需要一个仅用于 <code>lock</code> 的私有对象时，通常写 <code>new object()</code>，有没有更简短的写法？</li>
+<li><strong>机制</strong>：C# 3 引入匿名类型；<code>new { Name = &quot;Tom&quot;, Age = 18 }</code> 会生成含对应属性的匿名类。即使写空花括号 <code>new { }</code>，也会生成一个不含额外成员的匿名类型，它继承自 <code>object</code> 且未增加属性/方法，因此基本等价于 <code>new object()</code>。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">var</span> obj = <span class="keyword">new</span> &#123; Name = <span class="string">&quot;Tom&quot;</span>, Age = <span class="number">18</span> &#125;;</span><br><span class="line">    obj.Dump();          <span class="comment">// &#123; Name = Tom, Age = 18 &#125;</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// 空匿名类型：可像 new object() 一样作为锁对象</span></span><br><span class="line">    <span class="keyword">var</span> lockObj = <span class="keyword">new</span> &#123; &#125;;</span><br><span class="line">    <span class="keyword">lock</span> (lockObj)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="comment">// 临界区</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>评估标准</strong>：视频用 Benchmark 对比了 <code>new { }</code> 与 <code>new object()</code>，结论是执行效率与分配内存大小基本无差别。</li>
+</ul>
+<h3 id="四、判断字符串包含：IndexOf-并不比-Contains-快"><a href="#四、判断字符串包含：IndexOf-并不比-Contains-快" class="headerlink" title="四、判断字符串包含：IndexOf 并不比 Contains 快"></a>四、判断字符串包含：<code>IndexOf</code> 并不比 <code>Contains</code> 快</h3><ul>
+<li><strong>问题陈述</strong>：判断字符串 <code>str</code> 是否包含子串 <code>s</code>，除了 <code>str.Contains(s)</code>，还可以写 <code>str.IndexOf(s) &gt;= 0</code>（或 <code>&lt; 0</code> 判断不包含），哪种更高效？</li>
+<li><strong>机制</strong>：<code>IndexOf</code> 会查找子串出现的位置（找到返回非负序号，否则 <code>-1</code>），而 <code>Contains</code> 语义上只需判断存在性。视频用较长的测试字符串对三种方式做了 Benchmark：<code>IndexOf &lt; 0</code>、<code>Contains</code>、<code>Regex.IsMatch</code>。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="built_in">string</span> str = <span class="string">&quot;The quick brown fox jumps over the lazy dog&quot;</span>;</span><br><span class="line">    <span class="built_in">string</span> s = <span class="string">&quot;fox&quot;</span>;</span><br><span class="line"></span><br><span class="line">    str.Contains(s).Dump();              <span class="comment">// true，推荐</span></span><br><span class="line">    (str.IndexOf(s) &gt;= <span class="number">0</span>).Dump();        <span class="comment">// true</span></span><br><span class="line">    (str.IndexOf(<span class="string">&quot;cat&quot;</span>) &lt; <span class="number">0</span>).Dump();     <span class="comment">// true，不包含</span></span><br><span class="line">    Regex.IsMatch(str, <span class="string">&quot;fox&quot;</span>).Dump();    <span class="comment">// true</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>评估标准</strong>：Benchmark 结果显示 <code>IndexOf</code> 方式<strong>显著慢于</strong> <code>Contains</code>，甚至慢于未预先 <code>Compile</code> 的 <code>Regex.IsMatch</code>；因此不要用 <code>IndexOf &lt; 0</code> 代替 <code>Contains</code>。</li>
+</ul>
+<h3 id="五、模式匹配中的-and-or-not（C-9-11）"><a href="#五、模式匹配中的-and-or-not（C-9-11）" class="headerlink" title="五、模式匹配中的 and / or / not（C# 9 / 11）"></a>五、模式匹配中的 <code>and</code> / <code>or</code> / <code>not</code>（C# 9 / 11）</h3><ul>
+<li><strong>问题陈述</strong>：以前判断「不为 null」写 <code>obj != null</code>，但如果自定义类型重载了 <code>!=</code> 运算符，结果可能被篡改；判断一个数字是否属于若干常量也要写一长串 <code>||</code>。</li>
+<li><strong>机制</strong>：<code>is not null</code> 使用模式匹配，绕过用户重载的 <code>!=</code>，以最正确的方式判断是否为 null；C# 9 起可用 <code>and</code>、<code>or</code>、<code>not</code> 组合模式；数字、关系、元组、数组都可以作为模式。</li>
+<li><strong>完整示例代码（一）：<code>is not null</code> 与常量/关系模式</strong></li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title">Weird</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="built_in">bool</span> <span class="keyword">operator</span> ==(Weird a, Weird b) =&gt; <span class="literal">true</span>;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="built_in">bool</span> <span class="keyword">operator</span> !=(Weird a, Weird b) =&gt; <span class="literal">false</span>;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">override</span> <span class="built_in">bool</span> <span class="title">Equals</span>(<span class="params"><span class="built_in">object</span> obj</span>)</span> =&gt; <span class="literal">true</span>;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">override</span> <span class="built_in">int</span> <span class="title">GetHashCode</span>()</span> =&gt; <span class="number">0</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    Weird obj = <span class="literal">null</span>;</span><br><span class="line">    (obj != <span class="literal">null</span>).Dump();        <span class="comment">// true！因为重载了 != 永远返回 false</span></span><br><span class="line">    (obj <span class="keyword">is</span> <span class="keyword">not</span> <span class="literal">null</span>).Dump();    <span class="comment">// false，模式匹配正确判断</span></span><br><span class="line"></span><br><span class="line">    <span class="built_in">int</span> a = <span class="number">3</span>;</span><br><span class="line">    (a == <span class="number">2</span> || a == <span class="number">3</span> || a == <span class="number">5</span> || a == <span class="number">7</span> || a == <span class="number">11</span>).Dump(); <span class="comment">// true，旧写法</span></span><br><span class="line">    (a <span class="keyword">is</span> <span class="number">2</span> <span class="keyword">or</span> <span class="number">3</span> <span class="keyword">or</span> <span class="number">5</span> <span class="keyword">or</span> <span class="number">7</span> <span class="keyword">or</span> <span class="number">11</span>).Dump();                     <span class="comment">// true，模式写法</span></span><br><span class="line"></span><br><span class="line">    (a <span class="keyword">is</span> &gt; <span class="number">2</span>).Dump();                  <span class="comment">// true</span></span><br><span class="line">    (a <span class="keyword">is</span> &gt; <span class="number">2</span> <span class="keyword">and</span> &lt; <span class="number">5</span>).Dump();          <span class="comment">// true</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>完整示例代码（二）：元组模式与 C# 11 数组模式</strong></li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    (<span class="built_in">int</span>, <span class="built_in">int</span>) pair = (<span class="number">3</span>, <span class="number">5</span>);</span><br><span class="line"></span><br><span class="line">    (<span class="function">pair <span class="title">is</span> (<span class="params">&gt; <span class="number">2</span>, &lt; <span class="number">6</span></span>)).<span class="title">Dump</span>()</span>;    <span class="comment">// true</span></span><br><span class="line">    (<span class="function">pair <span class="title">is</span> (<span class="params">_, &lt; <span class="number">6</span></span>)).<span class="title">Dump</span>()</span>;      <span class="comment">// true，_ 忽略第一个元素</span></span><br><span class="line">    (<span class="function">pair <span class="title">is</span> (<span class="params">_, <span class="keyword">not</span> <span class="number">4</span></span>)).<span class="title">Dump</span>()</span>;    <span class="comment">// true，not 4 表示不等于 4</span></span><br><span class="line"></span><br><span class="line">    <span class="built_in">int</span>[] arr = &#123; <span class="number">1</span>, <span class="number">3</span>, <span class="number">5</span>, <span class="number">6</span> &#125;;</span><br><span class="line">    (arr <span class="keyword">is</span> [<span class="number">1</span>, <span class="keyword">not</span> <span class="number">2</span>, &lt; <span class="number">6</span>, &gt;= <span class="number">6</span>]).Dump();  <span class="comment">// true，C# 11 列表模式</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="六、static-局部函数与-static-lambda"><a href="#六、static-局部函数与-static-lambda" class="headerlink" title="六、static 局部函数与 static  lambda"></a>六、<code>static</code> 局部函数与 <code>static</code>  lambda</h3><ul>
+<li><strong>问题陈述</strong>：局部函数与 lambda 默认可捕获所在作用域的变量；如何让编译器强制阻止捕获？</li>
+<li><strong>机制</strong>：C# 8 起局部函数可写 <code>static</code>，C# 9 起 lambda 可写 <code>static</code>。加了 <code>static</code> 后不可访问外部局部变量，只能通过参数传入；编译生成的 IL 与不加 <code>static</code> 并无本质区别，它主要是<strong>编译期的约束与提示</strong>，帮助写出更符合函数式风格的代码。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="built_in">int</span> x = <span class="number">42</span>;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">void</span> <span class="title">InnerFunc</span>()</span> =&gt; x.Dump();        <span class="comment">// 正常，捕获外部 x</span></span><br><span class="line">    InnerFunc();</span><br><span class="line"></span><br><span class="line">    <span class="comment">// static void StaticInner() =&gt; x.Dump();  // 编译错误：不能捕获外部变量 x</span></span><br><span class="line">    <span class="function"><span class="keyword">static</span> <span class="keyword">void</span> <span class="title">StaticInner</span>(<span class="params"><span class="built_in">int</span> <span class="keyword">value</span></span>)</span> =&gt; <span class="keyword">value</span>.Dump();</span><br><span class="line">    StaticInner(x);</span><br><span class="line"></span><br><span class="line">    <span class="built_in">int</span>[] nums = &#123; <span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span> &#125;;</span><br><span class="line">    nums.Where(n =&gt; n % <span class="number">2</span> == <span class="number">0</span>).Dump();          <span class="comment">// 普通 lambda</span></span><br><span class="line">    nums.Where(<span class="keyword">static</span> n =&gt; n % <span class="number">2</span> == <span class="number">0</span>).Dump();   <span class="comment">// static lambda，不捕获外部变量</span></span><br><span class="line"></span><br><span class="line">    <span class="built_in">int</span> divisor = <span class="number">2</span>;</span><br><span class="line">    nums.Where(n =&gt; n % divisor == <span class="number">0</span>).Dump();    <span class="comment">// 捕获 divisor，不能写 static</span></span><br><span class="line">    <span class="comment">// nums.Where(static n =&gt; n % divisor == 0); // 编译错误</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="七、Visual-Studio-调试相关的三个特性"><a href="#七、Visual-Studio-调试相关的三个特性" class="headerlink" title="七、Visual Studio 调试相关的三个特性"></a>七、Visual Studio 调试相关的三个特性</h3><ul>
+<li><strong>问题陈述</strong>：调试时鼠标悬停对象默认只显示类型名；有时不想重写 <code>ToString()</code>，或希望隐藏敏感字段、跳过某个复杂方法的单步进入。</li>
+<li><strong>机制</strong>：使用 <code>System.Diagnostics</code> 下的三个 debugger attribute：<ul>
+<li><code>[DebuggerDisplay(&quot;{Name}, {Age}&quot;)]</code>：自定义调试器显示内容（字符串中用花括号引用成员，<strong>不需要 <code>$</code> 插值符号</strong>）；</li>
+<li><code>[DebuggerBrowsable(DebuggerBrowsableState.Never)]</code>：让某成员在调试窗口中永不显示（如 <code>Password</code>）；</li>
+<li><code>[DebuggerHidden]</code>：调试器无法进入该方法，单步执行直接跳过，方法内断点也不会命中（会显示「不会命中断点」的提示）。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System.Diagnostics;</span><br><span class="line"></span><br><span class="line">[<span class="meta">DebuggerDisplay(<span class="string">&quot;&#123;Name&#125;, &#123;Age&#125;&quot;</span>)</span>]</span><br><span class="line"><span class="keyword">class</span> <span class="title">Model</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> Id &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Name &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> Age &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line"></span><br><span class="line">    [<span class="meta">DebuggerBrowsable(DebuggerBrowsableState.Never)</span>]</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Password &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line"></span><br><span class="line">    [<span class="meta">DebuggerHidden</span>]</span><br><span class="line">    <span class="function"><span class="keyword">private</span> <span class="keyword">void</span> <span class="title">PrivateMethod</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="comment">// 单步调试时不会进入这里，断点也不会命中</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Foo</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        PrivateMethod();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">var</span> m = <span class="keyword">new</span> Model &#123; Id = <span class="number">1</span>, Name = <span class="string">&quot;John&quot;</span>, Age = <span class="number">29</span>, Password = <span class="string">&quot;secret&quot;</span> &#125;;</span><br><span class="line">    m.Foo();</span><br><span class="line">    <span class="comment">// 悬停 m 显示 &quot;John, 29&quot;，且不会展示 Password</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="可复用要点"><a href="#可复用要点" class="headerlink" title="可复用要点"></a>可复用要点</h2><ol>
+<li><code>^1</code>、<code>1..4</code> 让索引与切片更直观，但给 <code>Range</code> 自行扩展迭代能力时必须处理 <code>IsFromEnd</code> 与起止顺序等边界。</li>
+<li>数字分隔符 <code>_</code> 纯为可读性服务，可按三位或四位分组，也支持小数与二进制字面量。</li>
+<li><code>new { }</code> 可作为轻量锁对象，与 <code>new object()</code> 在性能与内存上无实质差异。</li>
+<li>判断子串存在一律优先 <code>Contains</code>，不要用 <code>IndexOf &lt; 0</code>。</li>
+<li><code>is not null</code> 比 <code>!= null</code> 更安全；<code>and</code> / <code>or</code> / <code>not</code> 让多条件与元组/数组匹配大幅简化。</li>
+<li><code>static</code> 局部函数与 <code>static</code> lambda 是编译期约束，用于防止意外捕获外部变量。</li>
+<li><code>DebuggerDisplay</code> / <code>DebuggerBrowsable</code> / <code>DebuggerHidden</code> 可在不污染业务 <code>ToString()</code> 的前提下优化调试体验并保护敏感字段。</li>
+</ol>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/CSharp/" rel="tag"># CSharp</a>
+              <a href="/tags/DotNet/" rel="tag"># DotNet</a>
+              <a href="/tags/Programming/" rel="tag"># Programming</a>
+              <a href="/tags/LINQPad/" rel="tag"># LINQPad</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/09/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E4%B8%80%EF%BC%89/" rel="prev" title="你不知道的C#冷知识（其一）">
+                  <i class="fa fa-angle-left"></i> 你不知道的C#冷知识（其一）
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/11/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E4%B8%89%EF%BC%89/" rel="next" title="你不知道的C#冷知识（其三）">
+                  你不知道的C#冷知识（其三） <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">434k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">6:34</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

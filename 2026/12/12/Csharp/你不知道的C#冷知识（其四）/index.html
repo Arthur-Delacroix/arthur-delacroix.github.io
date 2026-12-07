@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"arthur-delacroix.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.27.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12,"width":300},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"default"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="详细内容 说明：本片共八个冷知识，示例代码按视频中的 LINQPad 演示与源码说明还原；字幕中的「鸡类」「DNT」「arg list」等已分别校正为「基类」「.NET」「__arglist &#x2F; ArgIterator」。  一、结构体里可以给 this 赋值 问题陈述：this 在类中是指向当前实例的引用，似乎只能用来访问成员；在结构体中它还有别的能力吗？ 机制：结构体是值类型，this 相当于">
+<meta property="og:type" content="article">
+<meta property="og:title" content="你不知道的C#冷知识（其四）">
+<meta property="og:url" content="https://arthur-delacroix.github.io/2026/12/12/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E5%9B%9B%EF%BC%89/index.html">
+<meta property="og:site_name" content="Arthur&#39;s Blog">
+<meta property="og:description" content="详细内容 说明：本片共八个冷知识，示例代码按视频中的 LINQPad 演示与源码说明还原；字幕中的「鸡类」「DNT」「arg list」等已分别校正为「基类」「.NET」「__arglist &#x2F; ArgIterator」。  一、结构体里可以给 this 赋值 问题陈述：this 在类中是指向当前实例的引用，似乎只能用来访问成员；在结构体中它还有别的能力吗？ 机制：结构体是值类型，this 相当于">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-12T22:12:30.000Z">
+<meta property="article:modified_time" content="2026-12-30T07:51:56.949Z">
+<meta property="article:author" content="Arthur Delacroix">
+<meta property="article:tag" content="CSharp">
+<meta property="article:tag" content="DotNet">
+<meta property="article:tag" content="LINQPad">
+<meta property="article:tag" content="Programming">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://arthur-delacroix.github.io/2026/12/12/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E5%9B%9B%EF%BC%89/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://arthur-delacroix.github.io/2026/12/12/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E5%9B%9B%EF%BC%89/","path":"2026/12/12/Csharp/你不知道的C#冷知识（其四）/","title":"你不知道的C#冷知识（其四）"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>你不知道的C#冷知识（其四） | Arthur's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@next-theme/pjax@0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lozad@1.16.0/dist/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/pjax.js" defer></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hexo-generator-searchdb@1.5.0/dist/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+
+
+  
+  <script data-pjax async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"none","js":{"url":"https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js","integrity":"sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI="}}</script>
+<script src="/js/third-party/math/mathjax.js" defer></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/quicklink@3.0.1/dist/quicklink.umd.js" integrity="sha256-44BednzIpUeQJcY8qtLyarFu0UCCTbgmWOvaoehiFQQ=" crossorigin="anonymous" defer></script>
+  <script class="next-config" data-name="quicklink" type="application/json">{"enable":true,"home":false,"archive":false,"delay":true,"timeout":3000,"priority":true,"ignores":null,"url":"https://arthur-delacroix.github.io/2026/12/12/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E5%9B%9B%EF%BC%89/"}</script>
+  <script src="/js/third-party/quicklink.js" defer></script>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Arthur's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">56</span></a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">11</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">152</span></a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%AF%A6%E7%BB%86%E5%86%85%E5%AE%B9"><span class="nav-number">1.</span> <span class="nav-text">详细内容</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E7%BB%93%E6%9E%84%E4%BD%93%E9%87%8C%E5%8F%AF%E4%BB%A5%E7%BB%99-this-%E8%B5%8B%E5%80%BC"><span class="nav-number">1.1.</span> <span class="nav-text">一、结构体里可以给 this 赋值</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8C%E3%80%81params-%E7%9A%84%E6%BC%94%E8%BF%9B%E3%80%81%E5%8D%95%E5%8F%82%E6%95%B0%E9%87%8D%E8%BD%BD%E4%B8%8E%E5%86%B7%E9%97%A8%E7%9A%84-arglist"><span class="nav-number">1.2.</span> <span class="nav-text">二、params 的演进、单参数重载与冷门的 __arglist</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E3%80%81protected%E3%80%81private-protected-%E4%B8%8E-protected-internal"><span class="nav-number">1.3.</span> <span class="nav-text">三、protected、private protected 与 protected internal</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%9B%E3%80%81Environment-%E4%B8%8A%E7%9A%84%E9%AB%98%E6%80%A7%E8%83%BD-ID-%E8%8E%B7%E5%8F%96"><span class="nav-number">1.4.</span> <span class="nav-text">四、Environment 上的高性能 ID 获取</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%94%E3%80%81HybridDictionary%EF%BC%9A%E5%B0%91%E9%87%8F%E5%85%83%E7%B4%A0%E6%97%B6%E6%9B%B4%E7%9C%81%E5%86%85%E5%AD%98%E7%9A%84%E5%AD%97%E5%85%B8"><span class="nav-number">1.5.</span> <span class="nav-text">五、HybridDictionary：少量元素时更省内存的字典</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%AD%E3%80%81delegate-%EF%BC%9A%E5%8F%AF%E4%BB%A5%E8%BF%9E%E5%8F%82%E6%95%B0%E5%88%97%E8%A1%A8%E9%83%BD%E7%9C%81%E6%8E%89%E7%9A%84%E5%8C%BF%E5%90%8D%E6%96%B9%E6%B3%95"><span class="nav-number">1.6.</span> <span class="nav-text">六、delegate { }：可以连参数列表都省掉的匿名方法</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%83%E3%80%81using-var-%E9%85%8D%E5%90%88%E5%AF%B9%E8%B1%A1%E5%88%9D%E5%A7%8B%E5%8C%96%E5%99%A8%E7%9A%84%E8%B5%84%E6%BA%90%E6%B3%84%E6%BC%8F%E9%99%B7%E9%98%B1"><span class="nav-number">1.7.</span> <span class="nav-text">七、using var 配合对象初始化器的资源泄漏陷阱</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%AB%E3%80%81%E7%A9%BA%E7%B1%BB%E4%B8%8E%E7%A9%BA%E6%8E%A5%E5%8F%A3%EF%BC%9A%E5%9C%A8-C-%E9%87%8C%E6%98%AF%E3%80%8C%E6%A0%87%E8%AE%B0%E7%BA%A6%E6%9D%9F%E3%80%8D%E8%80%8C%E9%9D%9E%E3%80%8C%E4%B8%87%E8%83%BD%E9%80%9A%E9%85%8D%E3%80%8D"><span class="nav-number">1.8.</span> <span class="nav-text">八、空类与空接口：在 C# 里是「标记约束」而非「万能通配」</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%AF%E5%A4%8D%E7%94%A8%E8%A6%81%E7%82%B9"><span class="nav-number">2.</span> <span class="nav-text">可复用要点</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Arthur Delacroix"
+      src="/images/avatar.gif">
+  <p class="site-author-name" itemprop="name">Arthur Delacroix</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">152</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">11</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">56</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/Arthur-Delacroix/arthur-delacroix.github.io" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;Arthur-Delacroix&#x2F;arthur-delacroix.github.io" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://space.bilibili.com/7176171" title="BiliBili → https:&#x2F;&#x2F;space.bilibili.com&#x2F;7176171" rel="noopener me" target="_blank"><i class="fas fa-play-circle fa-fw"></i></a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://arthur-delacroix.github.io/2026/12/12/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E5%9B%9B%EF%BC%89/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Arthur Delacroix">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="你不知道的C#冷知识（其四） | Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          你不知道的C#冷知识（其四）
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-12 22:12:30" itemprop="dateCreated datePublished" datetime="2026-12-12T22:12:30+00:00">2026-12-12</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/" itemprop="url" rel="index"><span itemprop="name">CSharp</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/Programming/" itemprop="url" rel="index"><span itemprop="name">Programming</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>7.8k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>7 分钟</span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="详细内容"><a href="#详细内容" class="headerlink" title="详细内容"></a>详细内容</h2><blockquote>
+<p>说明：本片共八个冷知识，示例代码按视频中的 LINQPad 演示与源码说明还原；字幕中的「鸡类」「DNT」「arg list」等已分别校正为「基类」「.NET」「__arglist / ArgIterator」。</p>
+</blockquote>
+<h3 id="一、结构体里可以给-this-赋值"><a href="#一、结构体里可以给-this-赋值" class="headerlink" title="一、结构体里可以给 this 赋值"></a>一、结构体里可以给 <code>this</code> 赋值</h3><ul>
+<li><strong>问题陈述</strong>：<code>this</code> 在类中是指向当前实例的引用，似乎只能用来访问成员；在结构体中它还有别的能力吗？</li>
+<li><strong>机制</strong>：结构体是值类型，<code>this</code> 相当于当前结构体实例的别名，因此<strong>可以给 <code>this</code> 整体赋值</strong>，效果就是替换当前实例的所有字段。但 <code>readonly struct</code> 中字段必须为 <code>readonly</code>，既不能给 <code>this</code> 赋值，也不能对字段直接赋值。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">struct</span> Point</span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> X, Y;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">SetValues</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="comment">// 两种写法等价，后者用新实例整体替换 this</span></span><br><span class="line">        <span class="comment">// this.X = 10; this.Y = 20;</span></span><br><span class="line">        <span class="keyword">this</span> = <span class="keyword">new</span> Point &#123; X = <span class="number">10</span>, Y = <span class="number">20</span> &#125;;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">override</span> <span class="built_in">string</span> <span class="title">ToString</span>()</span> =&gt; <span class="string">$&quot;(<span class="subst">&#123;X&#125;</span>, <span class="subst">&#123;Y&#125;</span>)&quot;</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">readonly</span> <span class="keyword">struct</span> ReadOnlyPoint</span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">readonly</span> <span class="built_in">int</span> X, Y;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">ReadOnlyPoint</span>(<span class="params"><span class="built_in">int</span> x, <span class="built_in">int</span> y</span>)</span> &#123; X = x; Y = y; &#125;</span><br><span class="line">    <span class="comment">// readonly struct 中不能写 this.X = ... 或 this = ...</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">var</span> pt = <span class="keyword">new</span> Point &#123; X = <span class="number">3</span>, Y = <span class="number">5</span> &#125;;</span><br><span class="line">    pt.ToString().Dump();   <span class="comment">// (3, 5)</span></span><br><span class="line">    pt.SetValues();</span><br><span class="line">    pt.ToString().Dump();   <span class="comment">// (10, 20)</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="二、params-的演进、单参数重载与冷门的-arglist"><a href="#二、params-的演进、单参数重载与冷门的-arglist" class="headerlink" title="二、params 的演进、单参数重载与冷门的 __arglist"></a>二、<code>params</code> 的演进、单参数重载与冷门的 <code>__arglist</code></h3><ul>
+<li><strong>问题陈述</strong>：<code>params</code> 本质是编译器把若干实参打包成数组；当只传一个参数时也会分配一个数组。类库通常如何规避？C# 早期还有一种更冷门的可变参数机制是什么？</li>
+<li><strong>机制</strong>：<ul>
+<li>传统 <code>params int[]</code> 打包为数组；</li>
+<li>C# 13 / .NET 9 起 <code>params</code> 支持 <code>List&lt;T&gt;</code>、<code>ReadOnlySpan&lt;T&gt;</code> 等集合类型（后者可减少堆分配）；</li>
+<li>类库常额外提供「单参数」重载，避免只传一个值时创建数组；</li>
+<li><code>__arglist</code> + <code>ArgIterator</code> / <code>TypedReference</code> 是 C# 早期为兼容 C/C++ 变长参数提供的机制，早已过时，**任何情况下都应优先使用 <code>params</code>**。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">Utilities</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// ① 单参数重载：避免为单个实参分配数组</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title">Foo</span>(<span class="params"><span class="built_in">int</span> number</span>)</span> =&gt; number.Dump();</span><br><span class="line"></span><br><span class="line">    <span class="comment">// ② 传统 params 数组版本</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title">Foo</span>(<span class="params"><span class="keyword">params</span> <span class="built_in">int</span>[] numbers</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">foreach</span> (<span class="keyword">var</span> n <span class="keyword">in</span> numbers) n.Dump();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// ③ C# 13 / .NET 9：params 可作用于 ReadOnlySpan&lt;T&gt;（需语言版本支持）</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title">FooSpan</span>(<span class="params"><span class="keyword">params</span> ReadOnlySpan&lt;<span class="built_in">int</span>&gt; numbers</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">foreach</span> (<span class="keyword">var</span> n <span class="keyword">in</span> numbers) n.Dump();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// ④ 早期兼容 C/C++ 的可变参数机制（已过时，仅作了解）</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title">FooArgList</span>(<span class="params">__arglist</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">var</span> it = <span class="keyword">new</span> ArgIterator(__arglist);</span><br><span class="line">        <span class="keyword">while</span> (it.GetRemainingCount() &gt; <span class="number">0</span>)</span><br><span class="line">        &#123;</span><br><span class="line">            TypedReference tr = it.GetNextArg();</span><br><span class="line">            TypedReference.ToObject(tr).Dump();</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    Utilities.Foo(<span class="number">1</span>);              <span class="comment">// 命中单参数重载</span></span><br><span class="line">    Utilities.Foo(<span class="number">1</span>, <span class="number">3</span>, <span class="number">5</span>, <span class="number">7</span>);     <span class="comment">// 命中 params 数组版本</span></span><br><span class="line">    Utilities.FooSpan(<span class="number">1</span>, <span class="number">3</span>, <span class="number">5</span>, <span class="number">7</span>);</span><br><span class="line">    Utilities.FooArgList(__arglist(<span class="number">1</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>));</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="三、protected、private-protected-与-protected-internal"><a href="#三、protected、private-protected-与-protected-internal" class="headerlink" title="三、protected、private protected 与 protected internal"></a>三、<code>protected</code>、<code>private protected</code> 与 <code>protected internal</code></h3><ul>
+<li><strong>问题陈述</strong>：一般认为 <code>protected</code> 比 <code>internal</code> 权限小，但跨程序集的派生类却能访问另一个程序集里基类的 <code>protected</code> 成员，怎么回事？</li>
+<li><strong>机制</strong>：<ul>
+<li><code>protected</code>：类型自身及其派生类，<strong>派生类可以位于其他程序集</strong>，因此权限范围常大于预期；</li>
+<li><code>private protected</code>：<strong>同一程序集内</strong>且为该类或其派生类，才真正符合多数人对 protected 的直觉；</li>
+<li><code>protected internal</code>：注意是 <strong>protected OR internal</strong>——「本类及其派生类（不限程序集）」或「同一程序集内任意类」，二者满足其一即可，比单纯的 <code>protected</code> 还宽。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>（假设 <code>Base</code> 位于另一个项目/程序集 <code>CSharpCoolFacts.Core</code>）：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 另一个程序集 CSharpCoolFacts.Core =====</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">Base</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">protected</span> <span class="built_in">int</span> id = <span class="number">1</span>;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">protected</span> <span class="built_in">int</span> secretId = <span class="number">2</span>;</span><br><span class="line">    <span class="keyword">protected</span> <span class="keyword">internal</span> <span class="built_in">bool</span> flag = <span class="literal">true</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// ===== 引用了 Core 的控制台程序 =====</span></span><br><span class="line"><span class="keyword">class</span> <span class="title">SubClass</span> : <span class="title">Base</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Display</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        id.Dump();        <span class="comment">// ✅ protected：跨程序集派生类可访问</span></span><br><span class="line">        flag.Dump();      <span class="comment">// ✅ protected internal：派生类可访问</span></span><br><span class="line">        <span class="comment">// secretId.Dump(); // ❌ private protected：跨程序集不可访问</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">AnotherClass</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Test</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">var</span> b = <span class="keyword">new</span> Base();</span><br><span class="line">        <span class="comment">// b.id.Dump();        // ❌ 非派生类不可访问</span></span><br><span class="line">        b.flag.Dump();         <span class="comment">// ✅ protected internal 的 internal 部分：同程序集可访问</span></span><br><span class="line">        <span class="comment">// b.secretId.Dump();  // ❌ 既非派生类也非同程序集</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="四、Environment-上的高性能-ID-获取"><a href="#四、Environment-上的高性能-ID-获取" class="headerlink" title="四、Environment 上的高性能 ID 获取"></a>四、<code>Environment</code> 上的高性能 ID 获取</h3><ul>
+<li><strong>问题陈述</strong>：IDE 从 .NET 5 起对 <code>Thread.CurrentThread.ManagedThreadId</code> 报 <code>CA1840</code>，建议改用 <code>Environment.CurrentManagedThreadId</code>；对 <code>Process.GetCurrentProcess().Id</code> 也建议改用 <code>Environment.ProcessId</code>，为什么？</li>
+<li><strong>机制</strong>：<code>Thread.CurrentThread</code> 是静态属性，内部可能调用 <code>InitializeCurrentThread()</code> <strong>创建新的 Thread 实例</strong>再取其 ID；<code>Process.GetCurrentProcess()</code> 同样会 <code>new Process()</code>。而 <code>Environment.CurrentManagedThreadId</code> 与 <code>Environment.ProcessId</code> 直接是内部 <code>extern</code> 方法，直接调用操作系统 API，无需创建托管对象，性能高得多。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System.Diagnostics;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// ❌ 旧写法：可能创建 Thread / Process 实例，IDE 提示 CA1840 / CA1837</span></span><br><span class="line">    <span class="comment">// Thread.CurrentThread.ManagedThreadId.Dump();</span></span><br><span class="line">    <span class="comment">// Process.GetCurrentProcess().Id.Dump();</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// ✅ 推荐写法：直接调用底层 API</span></span><br><span class="line">    Environment.CurrentManagedThreadId.Dump();</span><br><span class="line">    Environment.ProcessId.Dump();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="五、HybridDictionary：少量元素时更省内存的字典"><a href="#五、HybridDictionary：少量元素时更省内存的字典" class="headerlink" title="五、HybridDictionary：少量元素时更省内存的字典"></a>五、<code>HybridDictionary</code>：少量元素时更省内存的字典</h3><ul>
+<li><strong>问题陈述</strong>：<code>Dictionary</code> / <code>Hashtable</code> 底层依赖哈希表数组，即使只存两三个元素甚至为空，也会分配默认容量的数组。有没有针对极小集合的优化？</li>
+<li><strong>机制</strong>：<code>System.Collections.Specialized.HybridDictionary</code> 是「混血」字典：在达到指定容量阈值前使用<strong>链表</strong>，超过阈值后切换为 <code>Hashtable</code>。元素极少时链表几乎没有额外数组开销，且 <code>O(n)</code>（n 为 2~3）的实际成本常低于计算哈希、处理碰撞及分配数组。WPF 的 <code>Application.Properties</code> 底层就使用它。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System.Collections.Specialized;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="built_in">long</span> before = GC.GetAllocatedBytesForCurrentThread();</span><br><span class="line">    <span class="keyword">var</span> hybrid = <span class="keyword">new</span> HybridDictionary(<span class="number">3</span>);</span><br><span class="line">    hybrid.Add(<span class="string">&quot;a&quot;</span>, <span class="number">1</span>);</span><br><span class="line">    hybrid.Add(<span class="string">&quot;b&quot;</span>, <span class="number">2</span>);</span><br><span class="line">    <span class="built_in">long</span> after = GC.GetAllocatedBytesForCurrentThread();</span><br><span class="line">    (after - before).Dump();      <span class="comment">// 视频中约 40 bytes</span></span><br><span class="line"></span><br><span class="line">    before = GC.GetAllocatedBytesForCurrentThread();</span><br><span class="line">    <span class="keyword">var</span> dict = <span class="keyword">new</span> Dictionary&lt;<span class="built_in">string</span>, <span class="built_in">object</span>&gt;();</span><br><span class="line">    dict.Add(<span class="string">&quot;a&quot;</span>, <span class="number">1</span>);</span><br><span class="line">    dict.Add(<span class="string">&quot;b&quot;</span>, <span class="number">2</span>);</span><br><span class="line">    after = GC.GetAllocatedBytesForCurrentThread();</span><br><span class="line">    (after - before).Dump();      <span class="comment">// 视频中约 80 bytes，明显更大</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>评估标准</strong>：<code>GC.GetAllocatedBytesForCurrentThread()</code> 可间接测量当前线程分配字节数，虽非绝对精确但对比较分配量很有参考价值。</li>
+</ul>
+<h3 id="六、delegate-：可以连参数列表都省掉的匿名方法"><a href="#六、delegate-：可以连参数列表都省掉的匿名方法" class="headerlink" title="六、delegate { }：可以连参数列表都省掉的匿名方法"></a>六、<code>delegate { }</code>：可以连参数列表都省掉的匿名方法</h3><ul>
+<li><strong>问题陈述</strong>：lambda 之前用 <code>delegate</code> 写匿名方法；C# 3 有了 lambda 后，<code>delegate</code> 还有独特价值吗？</li>
+<li><strong>机制</strong>：<code>delegate { ... }</code> 是 C# 2.0 的匿名方法语法，可以<strong>完全省略参数列表</strong>，即使委托签名有多个参数也无需写出；在只需要忽略全部参数的回调场景下比 lambda（哪怕用 <code>_</code> 占位）更简洁，且编译出的 IL 与 lambda 等价。代价是编译器无法从 <code>delegate { }</code> 推断具体委托类型，因此不能写 <code>var f = delegate { ... }</code>，必须给出明确委托类型。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title">Demo</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title">Foo</span>(<span class="params">Action action</span>)</span> =&gt; action();</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title">FooMany</span>(<span class="params">Action&lt;<span class="built_in">int</span>, <span class="built_in">string</span>, <span class="built_in">float</span>, <span class="built_in">double</span>, <span class="built_in">bool</span>&gt; action</span>)</span></span><br><span class="line">        =&gt; action(<span class="number">1</span>, <span class="string">&quot;hi&quot;</span>, <span class="number">1.5f</span>, <span class="number">2.0</span>, <span class="literal">true</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    Demo.Foo(() =&gt; <span class="string">&quot;Hello&quot;</span>.Dump());        <span class="comment">// lambda</span></span><br><span class="line">    Demo.Foo(<span class="built_in">delegate</span> &#123; <span class="string">&quot;Hello&quot;</span>.Dump(); &#125;); <span class="comment">// 匿名方法，效果相同</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// 多参数委托：lambda 必须列全参数（或用多个 _ 占位）</span></span><br><span class="line">    Demo.FooMany((a, b, c, d, e) =&gt; <span class="string">&quot;Hello&quot;</span>.Dump());</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 匿名方法可把参数列表整个省略</span></span><br><span class="line">    Demo.FooMany(<span class="built_in">delegate</span> &#123; <span class="string">&quot;Hello&quot;</span>.Dump(); &#125;);</span><br><span class="line"></span><br><span class="line">    <span class="comment">// ✅ lambda 可让编译器推断类型；❌ delegate 不能</span></span><br><span class="line">    <span class="keyword">var</span> f = (<span class="built_in">int</span> x) =&gt; x.Dump();               <span class="comment">// 推断为 Action&lt;int&gt;</span></span><br><span class="line">    <span class="comment">// var f2 = delegate &#123; &quot;x&quot;.Dump(); &#125;;      // 编译错误：无法推断委托类型</span></span><br><span class="line">    Action&lt;<span class="built_in">int</span>&gt; f3 = <span class="built_in">delegate</span> &#123; <span class="string">&quot;x&quot;</span>.Dump(); &#125;; <span class="comment">// 明确指定类型即可</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="七、using-var-配合对象初始化器的资源泄漏陷阱"><a href="#七、using-var-配合对象初始化器的资源泄漏陷阱" class="headerlink" title="七、using var 配合对象初始化器的资源泄漏陷阱"></a>七、<code>using var</code> 配合对象初始化器的资源泄漏陷阱</h3><ul>
+<li><strong>问题陈述</strong>：<code>using (...)</code> 或 <code>using var</code> 底层会展开成 <code>try / finally { Dispose(); }</code>，那么在 <code>using var res = new MyResource { Header = ... };</code> 中，初始化器抛异常时资源会被正确释放吗？</li>
+<li><strong>机制</strong>：<strong>不会</strong>。对象初始化器（花括号赋值）在 <code>try</code> <strong>之外</strong>执行；如果某个属性 setter 抛出异常，代码根本不会进入 <code>try</code>，<code>finally</code> 中的 <code>Dispose()</code> 也就不会执行，造成资源泄漏。IDE 也会提示应把属性初始化放到 <code>using</code> 语句内部。正确做法是先 <code>using var res = new MyResource(...)</code>，再在 <code>try</code> 作用域内单独给属性赋值。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title">MyResource</span> : <span class="title">IDisposable</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">readonly</span> Stream _stream;</span><br><span class="line">    <span class="keyword">private</span> <span class="built_in">string</span> _header;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">MyResource</span>(<span class="params"><span class="built_in">string</span> fileName</span>)</span> =&gt; _stream = File.OpenRead(fileName);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Header</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">get</span> =&gt; _header;</span><br><span class="line">        <span class="keyword">set</span></span><br><span class="line">        &#123;</span><br><span class="line">            <span class="keyword">if</span> (<span class="built_in">string</span>.IsNullOrEmpty(<span class="keyword">value</span>))</span><br><span class="line">                <span class="keyword">throw</span> <span class="keyword">new</span> ArgumentException(<span class="string">&quot;Header 不能为空&quot;</span>);</span><br><span class="line">            _header = <span class="keyword">value</span>;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">DisplayContent</span>()</span> =&gt; _header.Dump();</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Dispose</span>()</span> =&gt; _stream.Dispose();</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// ❌ 危险：初始化器在 try 外执行，Header 抛异常时 Dispose 不会被调用</span></span><br><span class="line">    <span class="comment">// using var res = new MyResource(&quot;readme.md&quot;) &#123; Header = &quot;&quot; &#125;;</span></span><br><span class="line">    <span class="comment">// res.DisplayContent();</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// ✅ 正确：先进入 using 作用域，再赋值，异常时 finally 仍会 Dispose</span></span><br><span class="line">    <span class="keyword">using</span> <span class="keyword">var</span> res2 = <span class="keyword">new</span> MyResource(<span class="string">&quot;readme.md&quot;</span>);</span><br><span class="line">    res2.Header = <span class="string">&quot;readme&quot;</span>;</span><br><span class="line">    res2.DisplayContent();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="八、空类与空接口：在-C-里是「标记约束」而非「万能通配」"><a href="#八、空类与空接口：在-C-里是「标记约束」而非「万能通配」" class="headerlink" title="八、空类与空接口：在 C# 里是「标记约束」而非「万能通配」"></a>八、空类与空接口：在 C# 里是「标记约束」而非「万能通配」</h3><ul>
+<li><strong>问题陈述</strong>：Go / TypeScript 的空接口表示「任意类型都可赋值」；C# 里声明 <code>class MyClass;</code> / <code>interface IBase;</code> 这种空类型有什么用？</li>
+<li><strong>机制</strong>：与 Go 相反，C# 是强类型语言，空接口<strong>要求类型显式实现它</strong>才能传入，因此它反而形成了一层约束：可用于把「本程序集内允许的类型」圈定在一个标记下，从而限制公开方法的入参范围；当类已有其他基类无法再继承空基类时，用空接口还能绕开单继承限制。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">abstract</span> <span class="keyword">class</span> <span class="title">BaseMark</span> &#123; &#125;</span><br><span class="line"><span class="keyword">interface</span> <span class="title">IBaseMark</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">Student</span> : <span class="title">Person</span>, <span class="title">IBaseMark</span> &#123; &#125;   <span class="comment">// 已有基类 Person，故用空接口作标记</span></span><br><span class="line"><span class="keyword">class</span> <span class="title">Car</span> : <span class="title">IBaseMark</span> &#123; &#125;</span><br><span class="line"><span class="keyword">class</span> <span class="title">Person</span> &#123; &#125;</span><br><span class="line"><span class="keyword">class</span> <span class="title">Unrelated</span> &#123; &#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Display</span>(<span class="params">IBaseMark obj</span>)</span> =&gt; obj.GetType().Name.Dump();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 也可使用空抽象基类，但会占用唯一/base 类继承位置：</span></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">DisplayByBase</span>(<span class="params">BaseMark obj</span>)</span> =&gt; obj.GetType().Name.Dump();</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    Display(<span class="keyword">new</span> Student());   <span class="comment">// ✅ 实现了标记接口</span></span><br><span class="line">    Display(<span class="keyword">new</span> Car());       <span class="comment">// ✅</span></span><br><span class="line">    <span class="comment">// Display(new Unrelated()); // ❌ 未实现 IBaseMark，编译不通过</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="可复用要点"><a href="#可复用要点" class="headerlink" title="可复用要点"></a>可复用要点</h2><ol>
+<li>值类型的 <code>this</code> 是实例别名，可整体赋值；<code>readonly struct</code> 禁止此操作。</li>
+<li><code>params</code> 在 C# 13 支持 <code>List&lt;T&gt;</code> / <code>ReadOnlySpan&lt;T&gt;</code>；单参数重载可避免无谓数组分配；<code>__arglist</code> 属历史遗留，不应使用。</li>
+<li><code>private protected</code> = 同程序集且派生类；<code>protected internal</code> = 派生类<strong>或</strong>同程序集（OR 关系），不要按 AND 理解。</li>
+<li>取线程 ID / 进程 ID 一律用 <code>Environment.CurrentManagedThreadId</code> / <code>Environment.ProcessId</code>，避免创建 <code>Thread</code> / <code>Process</code> 实例。</li>
+<li>极小集合场景可考虑 <code>HybridDictionary</code>，并用 <code>GC.GetAllocatedBytesForCurrentThread()</code> 量化分配差异。</li>
+<li>忽略全部参数的回调可用 <code>delegate { }</code> 省略参数列表，但需显式写出委托类型。</li>
+<li><code>using var</code> + 对象初始化器有资源泄漏风险，属性赋值应放入 using 作用域内部。</li>
+<li>C# 的空接口/空基类是「标记约束」手段，与 Go 的空接口语义相反，适合限定只接受本程序集内被标记的类型。</li>
+</ol>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/CSharp/" rel="tag"># CSharp</a>
+              <a href="/tags/DotNet/" rel="tag"># DotNet</a>
+              <a href="/tags/Programming/" rel="tag"># Programming</a>
+              <a href="/tags/LINQPad/" rel="tag"># LINQPad</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/11/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E4%B8%89%EF%BC%89/" rel="prev" title="你不知道的C#冷知识（其三）">
+                  <i class="fa fa-angle-left"></i> 你不知道的C#冷知识（其三）
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/13/Csharp/C#%20%E7%9A%84%E5%A7%94%E6%89%98%E4%B8%8E%E4%BA%8B%E4%BB%B6%E5%A4%A7%E8%87%B4%E6%98%AF%E6%80%8E%E4%B9%88%E4%B8%80%E5%9B%9E%E4%BA%8B/" rel="next" title="C# 的委托与事件大致是怎么一回事">
+                  C# 的委托与事件大致是怎么一回事 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">434k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">6:34</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

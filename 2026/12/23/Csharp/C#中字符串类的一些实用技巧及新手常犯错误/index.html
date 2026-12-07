@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"arthur-delacroix.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.27.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12,"width":300},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"default"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="详细内容一、Split 与 IndexOf 的重载：少做一次裁剪就少一次分配 问题陈述：Split 之后还要 Select(s &#x3D;&gt; s.Trim())、找第二个分隔符还要先 Substring、忽略大小写先 ToLower()——这些都是新手常见的「多绕一圈」。 机制： Split 有十余个重载：Split(separator, count) 限制最多分成几份；StringSplitOpt">
+<meta property="og:type" content="article">
+<meta property="og:title" content="C#中字符串类的一些实用技巧及新手常犯错误">
+<meta property="og:url" content="https://arthur-delacroix.github.io/2026/12/23/Csharp/C#%E4%B8%AD%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%B1%BB%E7%9A%84%E4%B8%80%E4%BA%9B%E5%AE%9E%E7%94%A8%E6%8A%80%E5%B7%A7%E5%8F%8A%E6%96%B0%E6%89%8B%E5%B8%B8%E7%8A%AF%E9%94%99%E8%AF%AF/index.html">
+<meta property="og:site_name" content="Arthur&#39;s Blog">
+<meta property="og:description" content="详细内容一、Split 与 IndexOf 的重载：少做一次裁剪就少一次分配 问题陈述：Split 之后还要 Select(s &#x3D;&gt; s.Trim())、找第二个分隔符还要先 Substring、忽略大小写先 ToLower()——这些都是新手常见的「多绕一圈」。 机制： Split 有十余个重载：Split(separator, count) 限制最多分成几份；StringSplitOpt">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-23T18:42:41.000Z">
+<meta property="article:modified_time" content="2026-12-30T07:51:56.949Z">
+<meta property="article:author" content="Arthur Delacroix">
+<meta property="article:tag" content="CSharp">
+<meta property="article:tag" content="DotNet">
+<meta property="article:tag" content="Performance">
+<meta property="article:tag" content="String">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://arthur-delacroix.github.io/2026/12/23/Csharp/C#%E4%B8%AD%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%B1%BB%E7%9A%84%E4%B8%80%E4%BA%9B%E5%AE%9E%E7%94%A8%E6%8A%80%E5%B7%A7%E5%8F%8A%E6%96%B0%E6%89%8B%E5%B8%B8%E7%8A%AF%E9%94%99%E8%AF%AF/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://arthur-delacroix.github.io/2026/12/23/Csharp/C#%E4%B8%AD%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%B1%BB%E7%9A%84%E4%B8%80%E4%BA%9B%E5%AE%9E%E7%94%A8%E6%8A%80%E5%B7%A7%E5%8F%8A%E6%96%B0%E6%89%8B%E5%B8%B8%E7%8A%AF%E9%94%99%E8%AF%AF/","path":"2026/12/23/Csharp/C#中字符串类的一些实用技巧及新手常犯错误/","title":"C#中字符串类的一些实用技巧及新手常犯错误"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>C#中字符串类的一些实用技巧及新手常犯错误 | Arthur's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@next-theme/pjax@0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lozad@1.16.0/dist/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/pjax.js" defer></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hexo-generator-searchdb@1.5.0/dist/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+
+
+  
+  <script data-pjax async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"none","js":{"url":"https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js","integrity":"sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI="}}</script>
+<script src="/js/third-party/math/mathjax.js" defer></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/quicklink@3.0.1/dist/quicklink.umd.js" integrity="sha256-44BednzIpUeQJcY8qtLyarFu0UCCTbgmWOvaoehiFQQ=" crossorigin="anonymous" defer></script>
+  <script class="next-config" data-name="quicklink" type="application/json">{"enable":true,"home":false,"archive":false,"delay":true,"timeout":3000,"priority":true,"ignores":null,"url":"https://arthur-delacroix.github.io/2026/12/23/Csharp/C#%E4%B8%AD%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%B1%BB%E7%9A%84%E4%B8%80%E4%BA%9B%E5%AE%9E%E7%94%A8%E6%8A%80%E5%B7%A7%E5%8F%8A%E6%96%B0%E6%89%8B%E5%B8%B8%E7%8A%AF%E9%94%99%E8%AF%AF/"}</script>
+  <script src="/js/third-party/quicklink.js" defer></script>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Arthur's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">56</span></a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">11</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">152</span></a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%AF%A6%E7%BB%86%E5%86%85%E5%AE%B9"><span class="nav-number">1.</span> <span class="nav-text">详细内容</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E3%80%81Split-%E4%B8%8E-IndexOf-%E7%9A%84%E9%87%8D%E8%BD%BD%EF%BC%9A%E5%B0%91%E5%81%9A%E4%B8%80%E6%AC%A1%E8%A3%81%E5%89%AA%E5%B0%B1%E5%B0%91%E4%B8%80%E6%AC%A1%E5%88%86%E9%85%8D"><span class="nav-number">1.1.</span> <span class="nav-text">一、Split 与 IndexOf 的重载：少做一次裁剪就少一次分配</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E6%8D%A2%E8%A1%8C%E7%AC%A6%EF%BC%9A%E8%B7%A8%E5%B9%B3%E5%8F%B0%E7%BB%9F%E4%B8%80%E7%94%A8-Environment-NewLine-%E4%B8%8E-ReplaceLineEndings"><span class="nav-number">1.2.</span> <span class="nav-text">二、换行符：跨平台统一用 Environment.NewLine 与 ReplaceLineEndings</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E8%B7%AF%E5%BE%84%E6%8B%BC%E6%8E%A5%EF%BC%9A%E6%B0%B8%E8%BF%9C%E7%94%A8-Path-Combine%EF%BC%8C%E4%B8%8D%E8%A6%81%E6%89%8B%E5%B7%A5%E6%8B%BC%E6%96%9C%E6%9D%A0"><span class="nav-number">1.3.</span> <span class="nav-text">三、路径拼接：永远用 Path.Combine，不要手工拼斜杠</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%9B%E3%80%81new-string-%E6%9E%84%E9%80%A0%E5%99%A8%E4%B8%8E%E9%AB%98%E6%95%88%E7%9A%84%E5%AD%97%E7%AC%A6%E4%B8%B2%E5%8F%8D%E8%BD%AC"><span class="nav-number">1.4.</span> <span class="nav-text">四、new string(...) 构造器与高效的字符串反转</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E5%8C%85%E5%90%AB%E5%88%A4%E6%96%AD%E4%B8%8E%E5%AD%97%E7%AC%A6-%E5%AD%97%E7%AC%A6%E4%B8%B2%E9%87%8D%E8%BD%BD%EF%BC%9A%E6%80%A7%E8%83%BD%E5%B7%AE%E5%BC%82%E5%8F%AF%E8%BE%BE%E4%B8%80%E4%B8%AA%E6%95%B0%E9%87%8F%E7%BA%A7"><span class="nav-number">1.5.</span> <span class="nav-text">五、包含判断与字符&#x2F;字符串重载：性能差异可达一个数量级</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%9B%B8%E7%AD%89%E4%B8%8E%E6%8E%92%E5%BA%8F%E6%AF%94%E8%BE%83%EF%BC%9AEquals-%E6%B0%B8%E8%BF%9C%E4%BC%98%E4%BA%8E-CompareTo-ToLower"><span class="nav-number">1.6.</span> <span class="nav-text">六、字符串相等与排序比较：Equals 永远优于 CompareTo &#x2F; ToLower</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%83%E3%80%81%E5%AD%97%E7%AC%A6%E4%B8%B2%E6%A0%BC%E5%BC%8F%E5%8C%96%EF%BC%9A%E6%8F%92%E5%80%BC%E4%B8%8D%E5%8F%AA%E6%98%AF%E8%AF%AD%E6%B3%95%E7%B3%96%EF%BC%8C%E4%B9%9F%E6%AF%94-Format-AppendFormat-%E5%BF%AB"><span class="nav-number">1.7.</span> <span class="nav-text">七、字符串格式化：插值不只是语法糖，也比 Format &#x2F; AppendFormat 快</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%AB%E3%80%81StringBuilder-%E7%9A%84%E8%BF%9B%E9%98%B6-API"><span class="nav-number">1.8.</span> <span class="nav-text">八、StringBuilder 的进阶 API</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B9%9D%E3%80%81%E5%85%B6%E4%BB%96%E5%80%BC%E5%BE%97%E5%85%B3%E6%B3%A8%E7%9A%84%E5%AD%97%E7%AC%A6%E4%B8%B2%E8%83%BD%E5%8A%9B"><span class="nav-number">1.9.</span> <span class="nav-text">九、其他值得关注的字符串能力</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%AF%E5%A4%8D%E7%94%A8%E8%A6%81%E7%82%B9"><span class="nav-number">2.</span> <span class="nav-text">可复用要点</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Arthur Delacroix"
+      src="/images/avatar.gif">
+  <p class="site-author-name" itemprop="name">Arthur Delacroix</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">152</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">11</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">56</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/Arthur-Delacroix/arthur-delacroix.github.io" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;Arthur-Delacroix&#x2F;arthur-delacroix.github.io" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://space.bilibili.com/7176171" title="BiliBili → https:&#x2F;&#x2F;space.bilibili.com&#x2F;7176171" rel="noopener me" target="_blank"><i class="fas fa-play-circle fa-fw"></i></a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://arthur-delacroix.github.io/2026/12/23/Csharp/C#%E4%B8%AD%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%B1%BB%E7%9A%84%E4%B8%80%E4%BA%9B%E5%AE%9E%E7%94%A8%E6%8A%80%E5%B7%A7%E5%8F%8A%E6%96%B0%E6%89%8B%E5%B8%B8%E7%8A%AF%E9%94%99%E8%AF%AF/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Arthur Delacroix">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="C#中字符串类的一些实用技巧及新手常犯错误 | Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          C#中字符串类的一些实用技巧及新手常犯错误
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-23 18:42:41" itemprop="dateCreated datePublished" datetime="2026-12-23T18:42:41+00:00">2026-12-23</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/" itemprop="url" rel="index"><span itemprop="name">CSharp</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/DotNet/" itemprop="url" rel="index"><span itemprop="name">DotNet</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>8.1k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>7 分钟</span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="详细内容"><a href="#详细内容" class="headerlink" title="详细内容"></a>详细内容</h2><h3 id="一、Split-与-IndexOf-的重载：少做一次裁剪就少一次分配"><a href="#一、Split-与-IndexOf-的重载：少做一次裁剪就少一次分配" class="headerlink" title="一、Split 与 IndexOf 的重载：少做一次裁剪就少一次分配"></a>一、<code>Split</code> 与 <code>IndexOf</code> 的重载：少做一次裁剪就少一次分配</h3><ul>
+<li><strong>问题陈述</strong>：<code>Split</code> 之后还要 <code>Select(s =&gt; s.Trim())</code>、找第二个分隔符还要先 <code>Substring</code>、忽略大小写先 <code>ToLower()</code>——这些都是新手常见的「多绕一圈」。</li>
+<li><strong>机制</strong>：<ul>
+<li><code>Split</code> 有十余个重载：<code>Split(separator, count)</code> 限制最多分成几份；<code>StringSplitOptions.RemoveEmptyEntries</code> 去掉空项；<code>StringSplitOptions.TrimEntries</code> 直接裁剪每项的首尾空白（可组合按位或）；</li>
+<li><code>IndexOf</code> 支持 <code>(value, startIndex)</code> 与 <code>(value, startIndex, count)</code> 指定搜索起点与长度，也支持 <code>StringComparison</code> 指定比较规则（如 <code>OrdinalIgnoreCase</code>），避免手工 <code>Substring</code> / <code>ToLower</code>；</li>
+<li><code>string</code> 的不可变性意味着 <code>ToLower</code>、<code>Substring</code>、<code>Replace</code> 每次都<strong>分配新字符串</strong>，带来托管堆与 GC 压力。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">string</span> text = <span class="string">&quot;Hello, C# String&quot;</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// Split 重载</span></span><br><span class="line">text.Split(<span class="string">&quot;, &quot;</span>).Dump();                                       <span class="comment">// [&quot;Hello&quot;, &quot;C# String&quot;]</span></span><br><span class="line">text.Split(<span class="string">&#x27; &#x27;</span>).Dump();                                        <span class="comment">// [&quot;Hello,&quot;, &quot;C#&quot;, &quot;String&quot;]</span></span><br><span class="line">text.Split(<span class="string">&quot;, &quot;</span>, <span class="number">2</span>).Dump();                                    <span class="comment">// [&quot;Hello&quot;, &quot;C# String&quot;]（只分 2 份）</span></span><br><span class="line"><span class="string">&quot;a, , b ,, c&quot;</span>.Split(<span class="string">&#x27;,&#x27;</span>, StringSplitOptions.RemoveEmptyEntries |</span><br><span class="line">                          StringSplitOptions.TrimEntries).Dump(); <span class="comment">// [&quot;a&quot;,&quot;b&quot;,&quot;c&quot;]</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// IndexOf 重载：找第 N 个空格，不必 Substring</span></span><br><span class="line"><span class="built_in">int</span> first = text.IndexOf(<span class="string">&#x27; &#x27;</span>);                 <span class="comment">// 6</span></span><br><span class="line"><span class="built_in">int</span> second = text.IndexOf(<span class="string">&#x27; &#x27;</span>, first + <span class="number">1</span>);     <span class="comment">// 9</span></span><br><span class="line"><span class="built_in">int</span> within = text.IndexOf(<span class="string">&#x27; &#x27;</span>, <span class="number">0</span>, <span class="number">6</span>);          <span class="comment">// 从第 0 位起最多搜 6 个字符</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 忽略大小写：用 StringComparison，而不是 ToLower().IndexOf(...)</span></span><br><span class="line"><span class="string">&quot;S+H&quot;</span>.IndexOf(<span class="string">&#x27;h&#x27;</span>, StringComparison.OrdinalIgnoreCase).Dump(); <span class="comment">// 2</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="二、换行符：跨平台统一用-Environment-NewLine-与-ReplaceLineEndings"><a href="#二、换行符：跨平台统一用-Environment-NewLine-与-ReplaceLineEndings" class="headerlink" title="二、换行符：跨平台统一用 Environment.NewLine 与 ReplaceLineEndings"></a>二、换行符：跨平台统一用 <code>Environment.NewLine</code> 与 <code>ReplaceLineEndings</code></h3><ul>
+<li><strong>问题陈述</strong>：为什么用 <code>&quot;\n&quot;</code> 拼接多行文本会在 Windows 上埋坑？遇到 <code>\r\n</code> 与 <code>\n</code> 混用的外部文本怎么办？</li>
+<li><strong>机制</strong>：Windows 换行是 <code>\r\n</code>（CRLF），Unix/macOS 是 <code>\n</code>（LF）。<code>Environment.NewLine</code> 给出当前平台的正确换行符；<code>Console.WriteLine</code>、<code>StreamWriter.WriteLine</code> 内部也会自动采用它。若自己用 <code>&quot;\n&quot;</code> 拼接，别人用 <code>Split(Environment.NewLine)</code> 就拆不开；反过来拼 <code>\r\n</code> 而对方按 <code>\n</code> 拆，每行尾部会残留不可见的 <code>\r</code>（<code>TrimEntries</code> 可救急，但源头统一更好）。处理<strong>混用或来源不明的文本</strong>，不要用正则 <code>\r?\n</code>，直接用 <code>string.ReplaceLineEndings()</code>：无参把所有换行统一成 <code>Environment.NewLine</code>，传参可统一成指定换行符。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">string</span>[] messages = [<span class="string">&quot;Hello&quot;</span>, <span class="string">&quot;World&quot;</span>, <span class="string">&quot;!&quot;</span>];</span><br><span class="line"></span><br><span class="line"><span class="comment">// 推荐：Environment.NewLine，跨平台一致</span></span><br><span class="line"><span class="built_in">string</span> joined = <span class="built_in">string</span>.Join(Environment.NewLine, messages);</span><br><span class="line"><span class="built_in">string</span>[] lines = joined.Split(Environment.NewLine);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 不谨慎的写法带来的隐形 \r</span></span><br><span class="line"><span class="built_in">string</span> mixed = <span class="string">&quot;Hello\r\nWorld\n!&quot;</span>;</span><br><span class="line">mixed.Split(<span class="string">&#x27;\n&#x27;</span>).Select(x =&gt; x.Length).Dump();                      <span class="comment">// 6, 5, 1（Hello 尾部有 \r）</span></span><br><span class="line">mixed.Split(<span class="string">&#x27;\n&#x27;</span>, StringSplitOptions.TrimEntries)</span><br><span class="line">     .Select(x =&gt; x.Length).Dump();                                  <span class="comment">// 5, 5, 1</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 正则写法（可用但繁琐）</span></span><br><span class="line">Regex.Split(mixed, <span class="string">&quot;\r?\n&quot;</span>).Dump();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 最简洁：ReplaceLineEndings</span></span><br><span class="line">mixed.ReplaceLineEndings().Length.Dump();                            <span class="comment">// \n 被纠正为 \r\n，长度 +1</span></span><br><span class="line">mixed.ReplaceLineEndings(<span class="string">&quot;\n&quot;</span>).Length.Dump();                        <span class="comment">// 全部统一为 \n，长度 -1</span></span><br><span class="line">mixed.ReplaceLineEndings(Environment.NewLine).Split(Environment.NewLine).Dump();</span><br></pre></td></tr></table></figure>
+
+<h3 id="三、路径拼接：永远用-Path-Combine，不要手工拼斜杠"><a href="#三、路径拼接：永远用-Path-Combine，不要手工拼斜杠" class="headerlink" title="三、路径拼接：永远用 Path.Combine，不要手工拼斜杠"></a>三、路径拼接：永远用 <code>Path.Combine</code>，不要手工拼斜杠</h3><ul>
+<li><strong>问题陈述</strong>：<code>folder1 + &quot;\\&quot; + folder2 + &quot;\\&quot; + file</code> 有什么问题？</li>
+<li><strong>机制</strong>：不同系统目录分隔符不同（Windows <code>\</code>，Unix <code>/</code>）；更重要的是，手工拼接无法处理某一段<strong>已经自带分隔符</strong>或尾部多余分隔符的情况，容易产生双斜杠或错误路径。<code>Path.Combine</code> 会自动选择平台分隔符并规整相邻分隔符，还支持 <code>Path.Join</code> / 多段参数。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">string</span> folder1 = <span class="string">@&quot;C:\Data\&quot;</span>;     <span class="comment">// 已经带尾部分隔符</span></span><br><span class="line"><span class="built_in">string</span> folder2 = <span class="string">&quot;Sub&quot;</span>;</span><br><span class="line"><span class="built_in">string</span> <span class="keyword">file</span> = <span class="string">&quot;a.json&quot;</span>;</span><br><span class="line"></span><br><span class="line">(folder1 + <span class="string">&quot;\\&quot;</span> + folder2 + <span class="string">&quot;\\&quot;</span> + <span class="keyword">file</span>).Dump();   <span class="comment">// C:\Data\\Sub\a.json（双反斜杠）</span></span><br><span class="line">Path.Combine(folder1, folder2, <span class="keyword">file</span>).Dump();       <span class="comment">// C:\Data\Sub\a.json（正确规整）</span></span><br><span class="line">Path.Join(folder1, folder2, <span class="keyword">file</span>).Dump();          <span class="comment">// 不插入额外分隔符的替代方案</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="四、new-string-构造器与高效的字符串反转"><a href="#四、new-string-构造器与高效的字符串反转" class="headerlink" title="四、new string(...) 构造器与高效的字符串反转"></a>四、<code>new string(...)</code> 构造器与高效的字符串反转</h3><ul>
+<li><strong>问题陈述</strong>：如何快速生成重复字符分隔符？如何把 <code>char[]</code> 转回 <code>string</code>？为什么反转字符串不该用 LINQ <code>Reverse().ToArray()</code>？</li>
+<li><strong>机制</strong>：<code>string</code> 也是类，有构造器：<code>new string(char c, int count)</code> 类似 Python 的 <code>&quot;=&quot; * 20</code>；<code>new string(char[] value)</code> 把字符数组直接拼成字符串（比 <code>string.Join(&quot;&quot;, chars)</code> 高效得多）。反转字符串的正确姿势是 <code>ToCharArray()</code> → <code>Array.Reverse(chars)</code> <strong>原地翻转</strong> → <code>new string(chars)</code>；而 LINQ <code>chars.Reverse().ToArray()</code> 会额外分配枚举器与新数组，<code>string.Join</code> 又多一次拼接分配。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">string</span> sep = <span class="keyword">new</span> <span class="built_in">string</span>(<span class="string">&#x27;=&#x27;</span>, <span class="number">20</span>);      <span class="comment">// &quot;====================&quot;</span></span><br><span class="line"><span class="built_in">char</span>[] chars = [<span class="string">&#x27;H&#x27;</span>, <span class="string">&#x27;e&#x27;</span>, <span class="string">&#x27;l&#x27;</span>, <span class="string">&#x27;l&#x27;</span>, <span class="string">&#x27;o&#x27;</span>];</span><br><span class="line"><span class="keyword">new</span> <span class="built_in">string</span>(chars).Dump();              <span class="comment">// &quot;Hello&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">string</span> message = <span class="string">&quot;Hello World!&quot;</span>;</span><br><span class="line"><span class="built_in">char</span>[] buffer = message.ToCharArray();</span><br><span class="line">Array.Reverse(buffer);                 <span class="comment">// 原地翻转，无额外数组</span></span><br><span class="line"><span class="built_in">string</span> reversed = <span class="keyword">new</span> <span class="built_in">string</span>(buffer);  <span class="comment">// &quot;!dlroW olleH&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 低效示范：LINQ 额外分配 + string.Join 再次拼接</span></span><br><span class="line"><span class="built_in">string</span> bad = <span class="built_in">string</span>.Join(<span class="string">&quot;&quot;</span>, message.Reverse().ToArray());</span><br></pre></td></tr></table></figure>
+
+<h3 id="五、包含判断与字符-字符串重载：性能差异可达一个数量级"><a href="#五、包含判断与字符-字符串重载：性能差异可达一个数量级" class="headerlink" title="五、包含判断与字符/字符串重载：性能差异可达一个数量级"></a>五、包含判断与字符/字符串重载：性能差异可达一个数量级</h3><ul>
+<li><strong>问题陈述</strong>：判断「是否包含」用 <code>IndexOf(...) &gt;= 0</code> 可以吗？<code>Contains(&#39;=&#39;)</code> 与 <code>Contains(&quot;=&quot;)</code> 有区别吗？</li>
+<li><strong>机制</strong>：<ul>
+<li>**<code>Contains</code> 快于 <code>IndexOf</code>**：只关心有无时无需计算精确位置；BenchmarkDotNet 参考结果：<code>Contains</code> ≈ 1.27 ns，<code>IndexOf &gt;= 0</code> ≈ 1.7 ns（约慢 30%）；而 <code>Enumerable.Any</code> 因迭代器分配与委托调用高达 ≈ 22 ns，还额外占内存；</li>
+<li>**长度为一时优先传 <code>char</code> 而非 <code>string</code>**：<code>char</code> 是值类型（非托管），不产生字符串对象分配；字符串版算法需按通用子串匹配逻辑处理（可能涉及内层循环与边界判断）。<code>IndexOf</code>、<code>Contains</code>、<code>Split</code>、<code>Replace</code>、<code>StartsWith</code> 等都有 <code>char</code> 重载；</li>
+<li>警惕形如 <code>&quot;\u0020&quot;</code> 这类「看起来是特殊符号、实则单字符」的写法，同样应优先用字符字面量。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">string</span> s = <span class="string">&quot;Hello, C# String!&quot;</span>;</span><br><span class="line"><span class="built_in">char</span> delimiter = <span class="string">&#x27;,&#x27;</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 错误/低效方式</span></span><br><span class="line"><span class="built_in">bool</span> slow1 = s.IndexOf(delimiter) &gt;= <span class="number">0</span>;          <span class="comment">// 多算位置</span></span><br><span class="line"><span class="built_in">bool</span> slow2 = s.Any(c =&gt; c == delimiter);         <span class="comment">// LINQ 迭代器 + 委托，最慢</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 推荐方式</span></span><br><span class="line"><span class="built_in">bool</span> fast = s.Contains(delimiter);               <span class="comment">// char 重载，最快</span></span><br><span class="line"><span class="built_in">bool</span> starts = s.StartsWith(<span class="string">&#x27;H&#x27;</span>);                 <span class="comment">// char 重载</span></span><br><span class="line"><span class="built_in">string</span> noComma = s.Replace(<span class="string">&#x27;,&#x27;</span>, <span class="string">&#x27;;&#x27;</span>);            <span class="comment">// char 重载</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 单字符的字面量优先用单引号，而不是长度为 1 的字符串</span></span><br><span class="line">s.Contains(<span class="string">&#x27;!&#x27;</span>).Dump();</span><br></pre></td></tr></table></figure>
+
+<h3 id="六、字符串相等与排序比较：Equals-永远优于-CompareTo-ToLower"><a href="#六、字符串相等与排序比较：Equals-永远优于-CompareTo-ToLower" class="headerlink" title="六、字符串相等与排序比较：Equals 永远优于 CompareTo / ToLower"></a>六、字符串相等与排序比较：<code>Equals</code> 永远优于 <code>CompareTo</code> / <code>ToLower</code></h3><ul>
+<li><strong>问题陈述</strong>：<code>CompareTo(...) == 0</code>、<code>ToLower() == ToLower()</code> 判断相等为什么不好？忽略大小写比较该怎么写？</li>
+<li><strong>机制</strong>：<ul>
+<li><code>CompareTo</code> 用于<strong>排序</strong>（返回 -1 / 0 / 1），需要判定大小关系，开销高于只判相等的 <code>Equals</code> / <code>string.Equals</code>；</li>
+<li>忽略大小写时 <code>a.ToLower() == b.ToLower()</code> 会<strong>两次分配新字符串</strong>；正确写法是 <code>a.Equals(b, StringComparison.OrdinalIgnoreCase)</code>，零额外分配且更快。参考 Benchmark：<code>Equals</code> ≈ 3 ns，<code>ToLower</code> 比较 ≈ 20 ns + 48 B 分配，<code>string.Compare(..., ignoreCase: true) == 0</code> 超 100 ns；</li>
+<li><code>OrdinalIgnoreCase</code> 比与区域文化相关的 <code>CurrentCultureIgnoreCase</code> 更快，适合标识符、协议关键字等场景。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">string</span> a = <span class="string">&quot;Hello&quot;</span>;</span><br><span class="line"><span class="built_in">string</span> b = <span class="string">&quot;hello&quot;</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 判断相等：不要用 CompareTo / string.Compare</span></span><br><span class="line"><span class="built_in">bool</span> wrong1 = a.CompareTo(b) == <span class="number">0</span>;</span><br><span class="line"><span class="built_in">bool</span> wrong2 = <span class="built_in">string</span>.Compare(a, b, ignoreCase: <span class="literal">true</span>) == <span class="number">0</span>;</span><br><span class="line"><span class="built_in">bool</span> wrong3 = a.ToLower() == b.ToLower();        <span class="comment">// 两次新字符串分配 + GC</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 推荐</span></span><br><span class="line"><span class="built_in">bool</span> right1 = <span class="built_in">string</span>.Equals(a, b, StringComparison.OrdinalIgnoreCase);</span><br><span class="line"><span class="built_in">bool</span> right2 = a.Equals(b, StringComparison.OrdinalIgnoreCase);</span><br></pre></td></tr></table></figure>
+
+<h3 id="七、字符串格式化：插值不只是语法糖，也比-Format-AppendFormat-快"><a href="#七、字符串格式化：插值不只是语法糖，也比-Format-AppendFormat-快" class="headerlink" title="七、字符串格式化：插值不只是语法糖，也比 Format / AppendFormat 快"></a>七、字符串格式化：插值不只是语法糖，也比 <code>Format</code> / <code>AppendFormat</code> 快</h3><ul>
+<li><strong>问题陈述</strong>：<code>string.Format</code>、<code>Console.WriteLine(&quot;{0} ...&quot;, x)</code>、<code>StringBuilder.AppendFormat</code> 与字符串插值 <code>$&quot;&quot;</code> 究竟差在哪？</li>
+<li><strong>机制</strong>：<code>string.Format</code> 在运行时按占位符逐个搬运参数，是最笨拙的路径；字符串插值在编译期可做多项优化（常量折叠，.NET 新版本甚至支持全 <code>const</code> 插值），非常量场景也常优于 <code>Format</code>。<code>StringBuilder.AppendFormat</code> 同样慢于 <code>Append($&quot;...&quot;)</code>；若追求极致，直接多次 <code>Append(&quot;A&quot;).Append(&#39; &#39;).Append(&quot;B&quot;)</code> 比插值更快。另外 <code>AppendJoin</code> 通常优于 <code>Append(string.Join(...))</code>。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">string</span> name = <span class="string">&quot;Tom&quot;</span>;</span><br><span class="line"><span class="built_in">int</span> age = <span class="number">30</span>;</span><br><span class="line"></span><br><span class="line"><span class="built_in">string</span> oldStyle = <span class="built_in">string</span>.Format(<span class="string">&quot;&#123;0&#125; is &#123;1&#125; years old&quot;</span>, name, age);</span><br><span class="line"><span class="built_in">string</span> modern = <span class="string">$&quot;<span class="subst">&#123;name&#125;</span> is <span class="subst">&#123;age&#125;</span> years old&quot;</span>;        <span class="comment">// 更简洁且通常更快</span></span><br><span class="line">Console.WriteLine(<span class="string">$&quot;<span class="subst">&#123;name&#125;</span>: <span class="subst">&#123;age&#125;</span>&quot;</span>);                  <span class="comment">// 优于 Console.WriteLine(&quot;&#123;0&#125;: &#123;1&#125;&quot;, name, age)</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> sb = <span class="keyword">new</span> StringBuilder();</span><br><span class="line">sb.AppendFormat(<span class="string">&quot;&#123;0&#125; is &#123;1&#125;&quot;</span>, name, age);            <span class="comment">// 较慢</span></span><br><span class="line">sb.Clear().Append(<span class="string">$&quot;<span class="subst">&#123;name&#125;</span> is <span class="subst">&#123;age&#125;</span>&quot;</span>);               <span class="comment">// 更快</span></span><br><span class="line">sb.Clear().Append(name).Append(<span class="string">&#x27; &#x27;</span>).Append(age);     <span class="comment">// 极致：避免插值解析</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="八、StringBuilder-的进阶-API"><a href="#八、StringBuilder-的进阶-API" class="headerlink" title="八、StringBuilder 的进阶 API"></a>八、<code>StringBuilder</code> 的进阶 API</h3><ul>
+<li><strong>问题陈述</strong>：除了 <code>Append</code> / <code>AppendLine</code> / <code>ToString</code>，<code>StringBuilder</code> 还有哪些能减少分配的技巧？</li>
+<li><strong>机制</strong>：<code>StringBuilder</code> 内部是可扩容的字符缓冲区，提前指定 <code>capacity</code>（或初始字符串）可减少多次翻倍扩容与内存搬移；<code>Clear</code>、<code>Replace</code>、<code>Remove(start, length)</code>、<code>Insert(index, value)</code> 支持原地修改，无需反复生成新 <code>string</code>；<code>ToString(startIndex, length)</code> 直接截取所需片段，避免 <code>ToString().Substring(...)</code> 的二次分配；追加重复字符可用 <code>Append(new string(&#39; &#39;, 5))</code>。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> sb = <span class="keyword">new</span> StringBuilder(<span class="number">1024</span>);       <span class="comment">// 预估容量，减少扩容与内存腾挪</span></span><br><span class="line">sb.Append(<span class="string">&quot;Hello&quot;</span>).Append(<span class="string">&#x27; &#x27;</span>).Append(<span class="string">&quot;World&quot;</span>).AppendLine();</span><br><span class="line">sb.Append(<span class="keyword">new</span> <span class="built_in">string</span>(<span class="string">&#x27; &#x27;</span>, <span class="number">5</span>));          <span class="comment">// 追加 5 个空格</span></span><br><span class="line"></span><br><span class="line">sb.Replace(<span class="string">&quot;ll&quot;</span>, <span class="string">&quot;LL&quot;</span>);                  <span class="comment">// &quot;HELLO World!&quot;</span></span><br><span class="line">sb.Remove(<span class="number">5</span>, <span class="number">1</span>);                         <span class="comment">// 删除指定范围</span></span><br><span class="line">sb.Insert(<span class="number">0</span>, <span class="string">&quot;&gt;&gt; &quot;</span>);                     <span class="comment">// 头部插入</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">string</span> part = sb.ToString(<span class="number">3</span>, <span class="number">8</span>);         <span class="comment">// 直接取子串，避免 ToString().Substring(3, 8)</span></span><br><span class="line">sb.Clear();                              <span class="comment">// 复用缓冲区</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="九、其他值得关注的字符串能力"><a href="#九、其他值得关注的字符串能力" class="headerlink" title="九、其他值得关注的字符串能力"></a>九、其他值得关注的字符串能力</h3><ul>
+<li><strong>原始字符串字面量（C# 11）</strong>：<code>&quot;&quot;&quot; ... &quot;&quot;&quot;</code> 保留多行格式，特别适合 JSON / SQL / 模板文本，并按闭合引号缩进自动去除公共前导空白；</li>
+<li>**<code>Span&lt;char&gt;</code> / <code>ReadOnlySpan&lt;char&gt;</code> 与 <code>Memory</code>**：减少中间字符串分配的高性能解析基础（如 <code>int.TryParse(span, out ...)</code>、<code>AsSpan().Slice(...)</code>）；</li>
+<li>**字符串池与 <code>string.Intern</code>**：运行时复用相同字面量，减少重复内容字符串的内存占用；</li>
+<li><strong>正则表达式</strong>：适合复杂模式匹配，但简单包含/替换场景应优先 <code>Contains</code> / <code>ReplaceLineEndings</code> 等专用 API。</li>
+</ul>
+<h2 id="可复用要点"><a href="#可复用要点" class="headerlink" title="可复用要点"></a>可复用要点</h2><ol>
+<li>优先用重载而非手工预处理：<code>Split(count, TrimEntries/RemoveEmptyEntries)</code>、<code>IndexOf(value, startIndex, StringComparison)</code>、<code>ReplaceLineEndings()</code>、<code>Path.Combine</code>。</li>
+<li>单字符场景一律传 <code>char</code>（<code>Contains(&#39;x&#39;)</code>、<code>StartsWith(&#39;x&#39;)</code>、<code>Replace(&#39;,&#39;, &#39;;&#39;)</code>），避免 <code>string</code> 分配与通用子串匹配开销；判断有无用 <code>Contains</code> 而不是 <code>IndexOf &gt;= 0</code> 或 LINQ <code>Any</code>。</li>
+<li>判等用 <code>Equals</code> + <code>StringComparison.OrdinalIgnoreCase</code>，绝不写 <code>ToLower() == ToLower()</code> 或 <code>CompareTo == 0</code>；格式化优先字符串插值，避免使用 <code>string.Format</code> / <code>AppendFormat</code>。</li>
+<li>反转或处理字符数组用 <code>ToCharArray()</code> + <code>Array.Reverse</code> 原地操作 + <code>new string(chars)</code>；<code>StringBuilder</code> 指定 <code>capacity</code>，用 <code>ToString(startIndex, length)</code> 替代二次 <code>Substring</code>。</li>
+</ol>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/CSharp/" rel="tag"># CSharp</a>
+              <a href="/tags/DotNet/" rel="tag"># DotNet</a>
+              <a href="/tags/String/" rel="tag"># String</a>
+              <a href="/tags/Performance/" rel="tag"># Performance</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/22/Csharp/C#%E4%B8%AD%E7%9A%84switch%20case%E7%94%A8%E6%B3%95%E6%B1%87%E6%80%BB/" rel="prev" title="C#中的switch case用法汇总">
+                  <i class="fa fa-angle-left"></i> C#中的switch case用法汇总
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/24/Csharp/LINQ%E5%85%A5%E9%97%A8%E7%A4%BA%E4%BE%8B%E5%8F%8A%E6%96%B0%E6%89%8B%E5%B8%B8%E7%8A%AF%E7%9A%84%E9%94%99%E8%AF%AF/" rel="next" title="LINQ入门示例及新手常犯的错误">
+                  LINQ入门示例及新手常犯的错误 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">434k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">6:34</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

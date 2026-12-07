@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"arthur-delacroix.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.27.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12,"width":300},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"default"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="详细内容一、反射与特性的关系：为什么放在一起讲 问题陈述：为什么讲特性总绕不开反射？单给类或属性贴一个 [JsonIgnore] 为什么什么都不发生？ 机制： 反射（Reflection）：在运行时检查程序集、类型（类&#x2F;接口）、成员（字段&#x2F;属性&#x2F;方法&#x2F;构造），并能实例化对象、调用方法、读写字段与属性。 特性（Attribute）：给代码元素附加元数据的标签；它只是一份「注解」，增删特性本身不会改变">
+<meta property="og:type" content="article">
+<meta property="og:title" content="C#中的反射与特性大致是怎么一回事">
+<meta property="og:url" content="https://arthur-delacroix.github.io/2026/12/25/Csharp/C#%E4%B8%AD%E7%9A%84%E5%8F%8D%E5%B0%84%E4%B8%8E%E7%89%B9%E6%80%A7%E5%A4%A7%E8%87%B4%E6%98%AF%E6%80%8E%E4%B9%88%E4%B8%80%E5%9B%9E%E4%BA%8B/index.html">
+<meta property="og:site_name" content="Arthur&#39;s Blog">
+<meta property="og:description" content="详细内容一、反射与特性的关系：为什么放在一起讲 问题陈述：为什么讲特性总绕不开反射？单给类或属性贴一个 [JsonIgnore] 为什么什么都不发生？ 机制： 反射（Reflection）：在运行时检查程序集、类型（类&#x2F;接口）、成员（字段&#x2F;属性&#x2F;方法&#x2F;构造），并能实例化对象、调用方法、读写字段与属性。 特性（Attribute）：给代码元素附加元数据的标签；它只是一份「注解」，增删特性本身不会改变">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-25T18:09:57.000Z">
+<meta property="article:modified_time" content="2026-12-30T07:51:56.949Z">
+<meta property="article:author" content="Arthur Delacroix">
+<meta property="article:tag" content="Attribute">
+<meta property="article:tag" content="CSharp">
+<meta property="article:tag" content="DotNet">
+<meta property="article:tag" content="Reflection">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://arthur-delacroix.github.io/2026/12/25/Csharp/C#%E4%B8%AD%E7%9A%84%E5%8F%8D%E5%B0%84%E4%B8%8E%E7%89%B9%E6%80%A7%E5%A4%A7%E8%87%B4%E6%98%AF%E6%80%8E%E4%B9%88%E4%B8%80%E5%9B%9E%E4%BA%8B/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://arthur-delacroix.github.io/2026/12/25/Csharp/C#%E4%B8%AD%E7%9A%84%E5%8F%8D%E5%B0%84%E4%B8%8E%E7%89%B9%E6%80%A7%E5%A4%A7%E8%87%B4%E6%98%AF%E6%80%8E%E4%B9%88%E4%B8%80%E5%9B%9E%E4%BA%8B/","path":"2026/12/25/Csharp/C#中的反射与特性大致是怎么一回事/","title":"C#中的反射与特性大致是怎么一回事"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>C#中的反射与特性大致是怎么一回事 | Arthur's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@next-theme/pjax@0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lozad@1.16.0/dist/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/pjax.js" defer></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hexo-generator-searchdb@1.5.0/dist/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+
+
+  
+  <script data-pjax async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"none","js":{"url":"https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js","integrity":"sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI="}}</script>
+<script src="/js/third-party/math/mathjax.js" defer></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/quicklink@3.0.1/dist/quicklink.umd.js" integrity="sha256-44BednzIpUeQJcY8qtLyarFu0UCCTbgmWOvaoehiFQQ=" crossorigin="anonymous" defer></script>
+  <script class="next-config" data-name="quicklink" type="application/json">{"enable":true,"home":false,"archive":false,"delay":true,"timeout":3000,"priority":true,"ignores":null,"url":"https://arthur-delacroix.github.io/2026/12/25/Csharp/C#%E4%B8%AD%E7%9A%84%E5%8F%8D%E5%B0%84%E4%B8%8E%E7%89%B9%E6%80%A7%E5%A4%A7%E8%87%B4%E6%98%AF%E6%80%8E%E4%B9%88%E4%B8%80%E5%9B%9E%E4%BA%8B/"}</script>
+  <script src="/js/third-party/quicklink.js" defer></script>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Arthur's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">56</span></a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">11</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">152</span></a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%AF%A6%E7%BB%86%E5%86%85%E5%AE%B9"><span class="nav-number">1.</span> <span class="nav-text">详细内容</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E5%8F%8D%E5%B0%84%E4%B8%8E%E7%89%B9%E6%80%A7%E7%9A%84%E5%85%B3%E7%B3%BB%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E6%94%BE%E5%9C%A8%E4%B8%80%E8%B5%B7%E8%AE%B2"><span class="nav-number">1.1.</span> <span class="nav-text">一、反射与特性的关系：为什么放在一起讲</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E5%8F%8D%E5%B0%84%EF%BC%9A%E6%8E%A5%E5%8F%A3%E6%96%B9%E6%A1%88%E7%9A%84%E5%B1%80%E9%99%90"><span class="nav-number">1.2.</span> <span class="nav-text">二、为什么需要反射：接口方案的局限</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E5%8F%8D%E5%B0%84%E6%A0%B8%E5%BF%83-API-%E4%B8%8E%E5%B8%B8%E8%A7%81%E9%99%B7%E9%98%B1"><span class="nav-number">1.3.</span> <span class="nav-text">三、反射核心 API 与常见陷阱</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E6%A1%88%E4%BE%8B%E4%B8%80%EF%BC%9A%E6%89%8B%E5%86%99%E5%BA%8F%E5%88%97%E5%8C%96%E5%99%A8-%E7%94%A8%E8%87%AA%E5%AE%9A%E4%B9%89%E7%89%B9%E6%80%A7%E6%8E%A7%E5%88%B6%E8%BE%93%E5%87%BA"><span class="nav-number">1.4.</span> <span class="nav-text">四、案例一：手写序列化器 + 用自定义特性控制输出</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E8%87%AA%E5%AE%9A%E4%B9%89%E7%89%B9%E6%80%A7%EF%BC%9A%E7%BB%A7%E6%89%BF-Attribute%E3%80%81%E9%99%90%E5%88%B6%E7%9B%AE%E6%A0%87%E3%80%81%E5%91%BD%E5%90%8D%E5%8F%82%E6%95%B0%E5%86%99%E6%B3%95"><span class="nav-number">1.5.</span> <span class="nav-text">五、自定义特性：继承 Attribute、限制目标、命名参数写法</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E6%A1%88%E4%BE%8B%E4%BA%8C%EF%BC%9A%E4%BB%BF-BenchmarkDotNet%EF%BC%8C%E6%96%B9%E6%B3%95%E5%8F%91%E7%8E%B0%E3%80%81%E8%AE%A1%E6%97%B6%E4%B8%8E%E5%8A%A8%E6%80%81%E5%AE%9E%E4%BE%8B%E5%8C%96"><span class="nav-number">1.6.</span> <span class="nav-text">六、案例二：仿 BenchmarkDotNet，方法发现、计时与动态实例化</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%83%E3%80%81%E6%A1%88%E4%BE%8B%E4%B8%89%EF%BC%9A%E4%BB%BF-PropertyGrid%EF%BC%8C%E6%8C%89%E5%B1%9E%E6%80%A7%E7%B1%BB%E5%9E%8B%E8%87%AA%E5%8A%A8%E9%80%89%E6%8E%A7%E4%BB%B6%E5%B9%B6%E5%9B%9E%E5%86%99"><span class="nav-number">1.7.</span> <span class="nav-text">七、案例三：仿 PropertyGrid，按属性类型自动选控件并回写</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%AB%E3%80%81%E5%85%B8%E5%9E%8B%E5%BA%94%E7%94%A8%E5%9C%BA%E6%99%AF%E4%B8%8E%E4%BB%B7%E5%80%BC"><span class="nav-number">1.8.</span> <span class="nav-text">八、典型应用场景与价值</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%AF%E5%A4%8D%E7%94%A8%E8%A6%81%E7%82%B9"><span class="nav-number">2.</span> <span class="nav-text">可复用要点</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Arthur Delacroix"
+      src="/images/avatar.gif">
+  <p class="site-author-name" itemprop="name">Arthur Delacroix</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">152</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">11</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">56</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/Arthur-Delacroix/arthur-delacroix.github.io" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;Arthur-Delacroix&#x2F;arthur-delacroix.github.io" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://space.bilibili.com/7176171" title="BiliBili → https:&#x2F;&#x2F;space.bilibili.com&#x2F;7176171" rel="noopener me" target="_blank"><i class="fas fa-play-circle fa-fw"></i></a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://arthur-delacroix.github.io/2026/12/25/Csharp/C#%E4%B8%AD%E7%9A%84%E5%8F%8D%E5%B0%84%E4%B8%8E%E7%89%B9%E6%80%A7%E5%A4%A7%E8%87%B4%E6%98%AF%E6%80%8E%E4%B9%88%E4%B8%80%E5%9B%9E%E4%BA%8B/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Arthur Delacroix">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="C#中的反射与特性大致是怎么一回事 | Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          C#中的反射与特性大致是怎么一回事
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-25 18:09:57" itemprop="dateCreated datePublished" datetime="2026-12-25T18:09:57+00:00">2026-12-25</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/" itemprop="url" rel="index"><span itemprop="name">CSharp</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/DotNet/" itemprop="url" rel="index"><span itemprop="name">DotNet</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>11k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>10 分钟</span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="详细内容"><a href="#详细内容" class="headerlink" title="详细内容"></a>详细内容</h2><h3 id="一、反射与特性的关系：为什么放在一起讲"><a href="#一、反射与特性的关系：为什么放在一起讲" class="headerlink" title="一、反射与特性的关系：为什么放在一起讲"></a>一、反射与特性的关系：为什么放在一起讲</h3><ul>
+<li><strong>问题陈述</strong>：为什么讲特性总绕不开反射？单给类或属性贴一个 <code>[JsonIgnore]</code> 为什么什么都不发生？</li>
+<li><strong>机制</strong>：<ul>
+<li><strong>反射（Reflection）</strong>：在<strong>运行时</strong>检查程序集、类型（类/接口）、成员（字段/属性/方法/构造），并能实例化对象、调用方法、读写字段与属性。</li>
+<li><strong>特性（Attribute）</strong>：给代码元素附加<strong>元数据</strong>的标签；它只是一份「注解」，增删特性本身不会改变程序行为。只有当某段代码（你自己写的，或 Newtonsoft.Json、PropertyGrid、BenchmarkDotNet 等库）用反射读取这些元数据并据此执行不同逻辑时，特性才真正起作用。</li>
+<li>因此：<strong>用反射不一定涉及特性，但只要想让特性生效，就必定要有人用反射去读取它</strong>。</li>
+</ul>
+</li>
+<li><strong>完整示例代码（特性本身不生效，需有人读取）</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System.ComponentModel;</span><br><span class="line"><span class="keyword">using</span> Newtonsoft.Json;</span><br><span class="line"><span class="keyword">using</span> Newtonsoft.Json.Serialization;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">Employee</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> Id &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> FirstName &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125; = <span class="string">&quot;&quot;</span>;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> LastName &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125; = <span class="string">&quot;&quot;</span>;</span><br><span class="line"></span><br><span class="line">    [<span class="meta">JsonProperty(<span class="string">&quot;birthday&quot;</span>)</span>]   <span class="comment">// 覆盖 SnakeCaseNamingStrategy 生成的 date_of_birth</span></span><br><span class="line">    <span class="keyword">public</span> DateTime DateOfBirth &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line"></span><br><span class="line">    [<span class="meta">JsonIgnore</span>]                 <span class="comment">// 不参与序列化</span></span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">decimal</span> Salary &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> employee = <span class="keyword">new</span> Employee</span><br><span class="line">&#123;</span><br><span class="line">    Id = <span class="number">13</span>, FirstName = <span class="string">&quot;Tom&quot;</span>, LastName = <span class="string">&quot;Jerry&quot;</span>,</span><br><span class="line">    DateOfBirth = <span class="keyword">new</span> DateTime(<span class="number">1995</span>, <span class="number">1</span>, <span class="number">2</span>), Salary = <span class="number">9999</span></span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> settings = <span class="keyword">new</span> JsonSerializerSettings</span><br><span class="line">&#123;</span><br><span class="line">    Formatting = Formatting.Indented,</span><br><span class="line">    ContractResolver = <span class="keyword">new</span> DefaultContractResolver</span><br><span class="line">    &#123;</span><br><span class="line">        NamingStrategy = <span class="keyword">new</span> SnakeCaseNamingStrategy()</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line">JsonConvert.SerializeObject(employee, settings).Dump();</span><br><span class="line"><span class="comment">// first_name / last_name / birthday 受特性控制；salary 被忽略</span></span><br><span class="line"><span class="comment">// 删掉 [JsonProperty(&quot;birthday&quot;)] 后 key 变回 date_of_birth —— 说明是序列化器用反射读了特性</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="二、为什么需要反射：接口方案的局限"><a href="#二、为什么需要反射：接口方案的局限" class="headerlink" title="二、为什么需要反射：接口方案的局限"></a>二、为什么需要反射：接口方案的局限</h3><ul>
+<li><strong>问题陈述</strong>：想写一个通用 <code>Serialize(object obj)</code>，能否让每个类实现 <code>ISerializable</code> 接口自己输出？</li>
+<li><strong>机制</strong>：接口要求「被序列化的类型主动知道并配合序列化器」：<code>Student</code> 要实现、<code>Employee</code> 要实现、子类 <code>HighSchoolStudent</code> 还要重写、别的程序集里的类型根本无法访问你的接口。这样耦合太重、不通用。改用反射后，<code>Student</code> 对「自己会被序列化」一无所知，序列化器直接 <code>obj.GetType().GetProperties()</code> 就能自动发现成员。</li>
+<li><strong>完整示例代码（接口方案 vs 反射方案）</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 接口方案：每个类型都要实现，且无法覆盖外部程序集的类型</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">interface</span> <span class="title">ISelfSerializable</span> &#123; <span class="function"><span class="built_in">string</span> <span class="title">Serialize</span>()</span>; &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">Student</span> : <span class="title">ISelfSerializable</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> Id &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Name &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125; = <span class="string">&quot;&quot;</span>;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="built_in">string</span> <span class="title">Serialize</span>()</span> =&gt; <span class="string">$&quot;id: <span class="subst">&#123;Id&#125;</span>\nname: <span class="subst">&#123;Name&#125;</span>&quot;</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="built_in">string</span> <span class="title">ByInterface</span>(<span class="params">ISelfSerializable obj</span>)</span> =&gt; obj.Serialize();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 反射方案：对任意 object 生效，类型无需配合</span></span><br><span class="line"><span class="function"><span class="built_in">string</span> <span class="title">ByReflection</span>(<span class="params"><span class="built_in">object</span> obj</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">var</span> pairs = obj.GetType()</span><br><span class="line">                   .GetProperties(BindingFlags.Public | BindingFlags.Instance)</span><br><span class="line">                   .Select(p =&gt; <span class="string">$&quot;<span class="subst">&#123;p.Name&#125;</span>: <span class="subst">&#123;p.GetValue(obj)&#125;</span>&quot;</span>);</span><br><span class="line">    <span class="keyword">return</span> <span class="built_in">string</span>.Join(Environment.NewLine, pairs);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">ByReflection(<span class="keyword">new</span> Student &#123; Id = <span class="number">13</span>, Name = <span class="string">&quot;Tom&quot;</span> &#125;).Dump();</span><br><span class="line">ByReflection(<span class="keyword">new</span> &#123; FirstName = <span class="string">&quot;A&quot;</span>, Age = <span class="number">20</span> &#125;).Dump();   <span class="comment">// 匿名类型同样可以</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="三、反射核心-API-与常见陷阱"><a href="#三、反射核心-API-与常见陷阱" class="headerlink" title="三、反射核心 API 与常见陷阱"></a>三、反射核心 API 与常见陷阱</h3><ul>
+<li><strong>问题陈述</strong>：怎样从 <code>object</code> 拿到类型、成员、值、特性？为什么显式传了 <code>BindingFlags.Public</code> 反而一个属性都找不到？</li>
+<li><strong>机制</strong>：<ul>
+<li><code>obj.GetType()</code> → <code>Type</code>（可看 <code>Name</code>、<code>FullName</code>、<code>Assembly</code>）；<code>typeof(T)</code> 可从泛型拿 <code>Type</code>；</li>
+<li><code>Type.GetProperties(...)</code> → <code>PropertyInfo[]</code>，其中 <code>Name</code>、<code>PropertyType</code>、<code>CanRead/CanWrite</code>、<code>GetValue(obj)</code>、<code>SetValue(obj, value)</code>；</li>
+<li><code>Type.GetMethods(...)</code> → <code>MethodInfo[]</code>，其中 <code>Name</code>、<code>GetCustomAttribute&lt;T&gt;()</code>、<code>Invoke(obj, parameters)</code>；</li>
+<li><code>Activator.CreateInstance(type)</code> 按 <code>Type</code> 动态创建对象；</li>
+<li><strong><code>BindingFlags</code> 必须成对指定可见性与作用域</strong>：只写 <code>BindingFlags.Public</code> 会什么也拿不到，因为少了 <code>BindingFlags.Instance</code>；要读私有/非公开成员需 <code>BindingFlags.NonPublic</code>。<code>GetProperties()</code> 无参时等价于 <code>Public | Instance | Static</code>。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">Sample</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> Id &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line">    <span class="keyword">private</span> <span class="built_in">string</span> Secret &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125; = <span class="string">&quot;hidden&quot;</span>;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Run</span>(<span class="params"><span class="built_in">int</span> times</span>)</span> &#123; &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="built_in">object</span> obj = <span class="keyword">new</span> Sample &#123; Id = <span class="number">42</span> &#125;;</span><br><span class="line">Type type = obj.GetType();</span><br><span class="line">type.FullName.Dump();</span><br><span class="line">type.Assembly.FullName.Dump();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 只给 Public 会返回空！必须带 Instance</span></span><br><span class="line">type.GetProperties(BindingFlags.Public).Length.Dump();                 <span class="comment">// 0</span></span><br><span class="line">type.GetProperties(BindingFlags.Public | BindingFlags.Instance)</span><br><span class="line">    .Select(p =&gt; <span class="string">$&quot;<span class="subst">&#123;p.Name&#125;</span>:<span class="subst">&#123;p.GetValue(obj)&#125;</span>&quot;</span>).Dump();                <span class="comment">// Id:42</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 读私有属性</span></span><br><span class="line"><span class="keyword">var</span> secret = type.GetProperty(<span class="string">&quot;Secret&quot;</span>,</span><br><span class="line">    BindingFlags.NonPublic | BindingFlags.Instance)!;</span><br><span class="line">secret.GetValue(obj).Dump();                                          <span class="comment">// hidden</span></span><br><span class="line">secret.SetValue(obj, <span class="string">&quot;changed&quot;</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 调用方法：实例方法必须传实例；无参也要传 null</span></span><br><span class="line">type.GetMethod(<span class="string">&quot;Run&quot;</span>)!.Invoke(obj, <span class="keyword">new</span> <span class="built_in">object</span>[] &#123; <span class="number">3</span> &#125;);</span><br></pre></td></tr></table></figure>
+
+<h3 id="四、案例一：手写序列化器-用自定义特性控制输出"><a href="#四、案例一：手写序列化器-用自定义特性控制输出" class="headerlink" title="四、案例一：手写序列化器 + 用自定义特性控制输出"></a>四、案例一：手写序列化器 + 用自定义特性控制输出</h3><ul>
+<li><strong>问题陈述</strong>：希望 <code>[Browsable(false)]</code> 标在属性上时，序列化器自动跳过它，就像 <code>[JsonIgnore]</code> 那样。</li>
+<li><strong>机制</strong>：在 <code>GetProperties()</code> 之后加 <code>Where</code>，对每个 <code>PropertyInfo</code> 调用 <code>GetCustomAttribute&lt;BrowsableAttribute&gt;()</code>；若找到且 <code>Browsable == false</code> 则过滤掉。注意 <code>[Browsable]</code> 编译后实际类名是 <code>BrowsableAttribute</code>，C# 允许在方括号里省略 <code>Attribute</code> 后缀（语法糖）。.NET 5+ 提供 <code>GetCustomAttribute&lt;T&gt;()</code> 泛型重载，旧 .NET Framework 需用 <code>GetCustomAttributes(typeof(T), ...).FirstOrDefault()</code>。</li>
+<li><strong>完整示例代码（可运行的迷你序列化器）</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System.ComponentModel;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">Student</span></span><br><span class="line">&#123;</span><br><span class="line">    [<span class="meta">Browsable(false)</span>]</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> Id &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Name &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125; = <span class="string">&quot;&quot;</span>;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> Age &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line">    [<span class="meta">Browsable(false)</span>]</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Gender &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125; = <span class="string">&quot;&quot;</span>;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Class &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125; = <span class="string">&quot;&quot;</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title">MiniSerializer</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="built_in">string</span> <span class="title">Serialize</span>(<span class="params"><span class="built_in">object</span> obj</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">var</span> lines = obj.GetType()</span><br><span class="line">            .GetProperties(BindingFlags.Public | BindingFlags.Instance)</span><br><span class="line">            .Where(p =&gt;</span><br><span class="line">            &#123;</span><br><span class="line">                <span class="keyword">var</span> attr = p.GetCustomAttribute&lt;BrowsableAttribute&gt;();</span><br><span class="line">                <span class="keyword">return</span> attr <span class="keyword">is</span> <span class="literal">null</span> || attr.Browsable;   <span class="comment">// 标了 false 才排除</span></span><br><span class="line">            &#125;)</span><br><span class="line">            .Select(p =&gt; <span class="string">$&quot;<span class="subst">&#123;p.Name&#125;</span>: <span class="subst">&#123;p.GetValue(obj)&#125;</span>&quot;</span>);</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">string</span>.Join(Environment.NewLine, lines);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">MiniSerializer.Serialize(<span class="keyword">new</span> Student &#123; Id = <span class="number">13</span>, Name = <span class="string">&quot;Tom&quot;</span>, Age = <span class="number">17</span>,</span><br><span class="line">                                       Gender = <span class="string">&quot;Male&quot;</span>, Class = <span class="string">&quot;3A&quot;</span> &#125;).Dump();</span><br><span class="line"><span class="comment">// 输出不含 Id 与 Gender —— 特性通过反射真正发挥了作用</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="五、自定义特性：继承-Attribute、限制目标、命名参数写法"><a href="#五、自定义特性：继承-Attribute、限制目标、命名参数写法" class="headerlink" title="五、自定义特性：继承 Attribute、限制目标、命名参数写法"></a>五、自定义特性：继承 Attribute、限制目标、命名参数写法</h3><ul>
+<li><strong>问题陈述</strong>：如何定义自己的特性？如何限制它只能贴在属性上？为什么特性里能给构造参数之外的属性赋值用 <code>Tag = &quot;123&quot;</code> 而不是 <code>Tag: &quot;123&quot;</code>？</li>
+<li><strong>机制</strong>：<ul>
+<li>自定义特性是继承 <code>System.Attribute</code> 的普通类，可写构造与属性；</li>
+<li><code>[AttributeUsage(AttributeTargets.Property)]</code> 本身也是特性，用来约束目标（<code>AttributeTargets</code> 是 <code>[Flags]</code> 枚举，可按位或组合 <code>Property | Method</code>）；编译器/IDE 会据此检查并给出波浪线提示；</li>
+<li>特性语法支持<strong>命名参数</strong>（<code>[MyAttr(true, Tag = &quot;123&quot;)]</code>），等价于在构造之后对同名可写属性赋值；这是特性专属写法，普通方法调用用 <code>tag: &quot;123&quot;</code>，对象初始化器用 <code>new Demo(1) { Tag = &quot;123&quot; }</code>，不可混用。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line">[<span class="meta">AttributeUsage(AttributeTargets.Property | AttributeTargets.Method, AllowMultiple = false)</span>]</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">BrowsableAttribute</span> : <span class="title">Attribute</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">bool</span> Browsable &#123; <span class="keyword">get</span>; &#125;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Tag &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125; = <span class="string">&quot;&quot;</span>;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">BrowsableAttribute</span>(<span class="params"><span class="built_in">bool</span> b</span>)</span> =&gt; Browsable = b;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">Demo</span></span><br><span class="line">&#123;</span><br><span class="line">    [<span class="meta">Browsable(false, Tag = <span class="string">&quot;hidden-field&quot;</span>)</span>]</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> Id &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// [Browsable(false)]  // 若 AttributeUsage 只留 Property，此处编译报错</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Run</span>()</span> &#123; &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> prop = <span class="keyword">typeof</span>(Demo).GetProperty(<span class="keyword">nameof</span>(Demo.Id))!;</span><br><span class="line"><span class="keyword">var</span> attr = prop.GetCustomAttribute&lt;BrowsableAttribute&gt;()!;</span><br><span class="line">(attr.Browsable, attr.Tag).Dump();   <span class="comment">// (false, &quot;hidden-field&quot;)</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="六、案例二：仿-BenchmarkDotNet，方法发现、计时与动态实例化"><a href="#六、案例二：仿-BenchmarkDotNet，方法发现、计时与动态实例化" class="headerlink" title="六、案例二：仿 BenchmarkDotNet，方法发现、计时与动态实例化"></a>六、案例二：仿 BenchmarkDotNet，方法发现、计时与动态实例化</h3><ul>
+<li><strong>问题陈述</strong>：标记 <code>[Benchmark]</code> 的方法如何被自动找出并执行耗时统计？当只知道 <code>Type</code>（甚至只有 <code>object</code> / <code>dynamic</code>）而没有泛型参数时，如何创建实例？</li>
+<li><strong>机制</strong>：<ul>
+<li>定义 <code>[AttributeUsage(AttributeTargets.Method)] class BenchmarkAttribute : Attribute</code>；</li>
+<li><code>typeof(T).GetMethods()</code> 后用 <code>GetCustomAttribute&lt;BenchmarkAttribute&gt;() is not null</code> 过滤，剔除 <code>ToString</code> / <code>GetType</code> 等继承方法；</li>
+<li>有泛型时用 <code>where T : new()</code> + <code>new T()</code>；只有 <code>Type</code> 时用 <code>Activator.CreateInstance(type)</code>；</li>
+<li><code>MethodInfo.Invoke(instance, parameters)</code> 调用，无参也必须传 <code>null</code>（或空数组）；用 <code>Stopwatch</code> 包裹循环统计 <code>ElapsedMilliseconds</code>；</li>
+<li>这正是<strong>动态加载程序集</strong>的基础：编译时根本不存在该程序集与类型，运行时加载进来后，只能靠反射发现类型并实例化——泛型在这些场景无从使用。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br></pre></td><td class="code"><pre><span class="line">[<span class="meta">AttributeUsage(AttributeTargets.Method)</span>]</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">BenchmarkAttribute</span> : <span class="title">Attribute</span> &#123; &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">SimpleTest</span></span><br><span class="line">&#123;</span><br><span class="line">    [<span class="meta">Benchmark</span>]</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">MethodA</span>()</span> &#123; <span class="keyword">for</span> (<span class="built_in">int</span> i = <span class="number">0</span>; i &lt; <span class="number">100</span>; i++) _ = i * i; &#125;</span><br><span class="line"></span><br><span class="line">    [<span class="meta">Benchmark</span>]</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">MethodB</span>()</span> &#123; <span class="keyword">for</span> (<span class="built_in">int</span> i = <span class="number">0</span>; i &lt; <span class="number">100</span>; i++) _ = Math.Sqrt(i); &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title">MiniBenchmark</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// 有泛型：可用 new() 约束</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title">Run</span>&lt;<span class="title">T</span>&gt;(<span class="params"><span class="built_in">int</span> count = <span class="number">10</span>_000_000</span>) <span class="keyword">where</span> T : <span class="keyword">new</span>()</span></span><br><span class="line">        =&gt; Run(<span class="keyword">typeof</span>(T), <span class="keyword">new</span> T(), count);</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 只有 Type：用 Activator.CreateInstance，适用于动态加载的程序集</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title">Run</span>(<span class="params">Type type, <span class="built_in">int</span> count = <span class="number">10</span>_000_000</span>)</span></span><br><span class="line">        =&gt; Run(type, Activator.CreateInstance(type)!, count);</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title">Run</span>(<span class="params">Type type, <span class="built_in">object</span> instance, <span class="built_in">int</span> count</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">var</span> methods = type.GetMethods(BindingFlags.Public | BindingFlags.Instance)</span><br><span class="line">            .Where(m =&gt; m.GetCustomAttribute&lt;BenchmarkAttribute&gt;() <span class="keyword">is</span> <span class="keyword">not</span> <span class="literal">null</span>);</span><br><span class="line"></span><br><span class="line">        <span class="keyword">foreach</span> (<span class="keyword">var</span> method <span class="keyword">in</span> methods)</span><br><span class="line">        &#123;</span><br><span class="line">            <span class="keyword">var</span> sw = Stopwatch.StartNew();</span><br><span class="line">            <span class="keyword">for</span> (<span class="built_in">int</span> i = <span class="number">0</span>; i &lt; count; i++)</span><br><span class="line">                method.Invoke(instance, <span class="literal">null</span>);   <span class="comment">// 无参也要显式传 null</span></span><br><span class="line">            sw.Stop();</span><br><span class="line">            <span class="string">$&quot;<span class="subst">&#123;method.Name&#125;</span>: <span class="subst">&#123;sw.ElapsedMilliseconds&#125;</span> ms&quot;</span>.Dump();</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">MiniBenchmark.Run&lt;SimpleTest&gt;(<span class="number">1</span>_000_000);</span><br><span class="line">MiniBenchmark.Run(<span class="keyword">typeof</span>(SimpleTest), <span class="number">1</span>_000_000);</span><br></pre></td></tr></table></figure>
+
+<h3 id="七、案例三：仿-PropertyGrid，按属性类型自动选控件并回写"><a href="#七、案例三：仿-PropertyGrid，按属性类型自动选控件并回写" class="headerlink" title="七、案例三：仿 PropertyGrid，按属性类型自动选控件并回写"></a>七、案例三：仿 PropertyGrid，按属性类型自动选控件并回写</h3><ul>
+<li><strong>问题陈述</strong>：属性面板如何「看到」一个任意对象就自动列出它的属性，并按类型渲染为文本框、滑块、下拉框，还能把用户改动写回对象？</li>
+<li><strong>机制</strong>：<ul>
+<li><code>selectedObject.GetType().GetProperties()</code> 拿到 <code>PropertyInfo[]</code>；</li>
+<li>根据 <code>PropertyInfo.PropertyType</code>（注意不是 <code>DeclaringType</code>，后者是属性所属的类）分支：<code>string</code> → <code>TextBox</code>，<code>int</code> → <code>Slider</code>，<code>enum</code> → <code>ComboBox</code>（用 <code>Enum.GetValues(enumType)</code> 填充选项）；</li>
+<li>用 <code>info.GetValue(obj)</code> 设控件初值；用控件变更事件调用 <code>info.SetValue(obj, newValue)</code> 把修改写回源对象；</li>
+<li>再叠加 <code>[Browsable(false)]</code>、<code>[Category(&quot;Information&quot;)]</code>、<code>[PropertyOrder(0)]</code>、<code>[Range(0, 100000)]</code> 等特性，就能控制可见性、分组、顺序和取值范围——这就是 Extended WPF Toolkit 的 <code>PropertyGrid</code>、<code>DataGrid</code> 自动列生成背后的思路。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System.Windows;</span><br><span class="line"><span class="keyword">using</span> System.Windows.Controls;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title">MiniPropertyEditor</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> Panel <span class="title">Build</span>(<span class="params"><span class="built_in">object</span> obj</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">var</span> root = <span class="keyword">new</span> StackPanel();</span><br><span class="line">        <span class="keyword">foreach</span> (<span class="keyword">var</span> info <span class="keyword">in</span> obj.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))</span><br><span class="line">        &#123;</span><br><span class="line">            <span class="keyword">if</span> (info.GetCustomAttribute&lt;BrowsableAttribute&gt;()?.Browsable == <span class="literal">false</span>)</span><br><span class="line">                <span class="keyword">continue</span>;</span><br><span class="line"></span><br><span class="line">            <span class="keyword">var</span> panel = <span class="keyword">new</span> StackPanel &#123; Orientation = Orientation.Horizontal &#125;;</span><br><span class="line">            panel.Children.Add(<span class="keyword">new</span> TextBlock &#123; Text = info.Name, Width = <span class="number">80</span> &#125;);</span><br><span class="line"></span><br><span class="line">            <span class="keyword">if</span> (info.PropertyType == <span class="keyword">typeof</span>(<span class="built_in">string</span>))</span><br><span class="line">            &#123;</span><br><span class="line">                <span class="keyword">var</span> box = <span class="keyword">new</span> TextBox &#123; Text = info.GetValue(obj)?.ToString() ?? <span class="string">&quot;&quot;</span> &#125;;</span><br><span class="line">                box.TextChanged += (_, _) =&gt; info.SetValue(obj, box.Text);</span><br><span class="line">                panel.Children.Add(box);</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="keyword">else</span> <span class="keyword">if</span> (info.PropertyType == <span class="keyword">typeof</span>(<span class="built_in">int</span>))</span><br><span class="line">            &#123;</span><br><span class="line">                <span class="keyword">var</span> slider = <span class="keyword">new</span> Slider &#123; Minimum = <span class="number">0</span>, Maximum = <span class="number">100</span>,</span><br><span class="line">                                          Value = Convert.ToDouble(info.GetValue(obj)) &#125;;</span><br><span class="line">                slider.ValueChanged += (_, _) =&gt; info.SetValue(obj, (<span class="built_in">int</span>)slider.Value);</span><br><span class="line">                panel.Children.Add(slider);</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="keyword">else</span> <span class="keyword">if</span> (info.PropertyType.IsEnum)</span><br><span class="line">            &#123;</span><br><span class="line">                <span class="keyword">var</span> combo = <span class="keyword">new</span> ComboBox &#123; ItemsSource = Enum.GetValues(info.PropertyType) &#125;;</span><br><span class="line">                combo.SelectedItem = info.GetValue(obj);</span><br><span class="line">                combo.SelectionChanged += (_, _) =&gt;</span><br><span class="line">                &#123;</span><br><span class="line">                    <span class="keyword">if</span> (combo.SelectedItem <span class="keyword">is</span> <span class="keyword">not</span> <span class="literal">null</span>)</span><br><span class="line">                        info.SetValue(obj, combo.SelectedItem);</span><br><span class="line">                &#125;;</span><br><span class="line">                panel.Children.Add(combo);</span><br><span class="line">            &#125;</span><br><span class="line">            root.Children.Add(panel);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> root;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 使用：把 student 传进去即可自动生成 UI；修改控件后 student 的属性同步变化</span></span><br><span class="line"><span class="keyword">var</span> student = <span class="keyword">new</span> Student &#123; Id = <span class="number">13</span>, Name = <span class="string">&quot;Tom&quot;</span>, Age = <span class="number">17</span>, Gender = <span class="string">&quot;Male&quot;</span> &#125;;</span><br><span class="line">Panel ui = MiniPropertyEditor.Build(student);</span><br></pre></td></tr></table></figure>
+
+<h3 id="八、典型应用场景与价值"><a href="#八、典型应用场景与价值" class="headerlink" title="八、典型应用场景与价值"></a>八、典型应用场景与价值</h3><ul>
+<li><strong>序列化 / 反序列化</strong>：Newtonsoft.Json、System.Text.Json、YAML、XML 序列化器通过反射枚举成员并读取 <code>[JsonProperty]</code>、<code>[JsonIgnore]</code> 等特性。</li>
+<li><strong>UI 自动生成与数据绑定</strong>：<code>PropertyGrid</code>、<code>DataGrid</code> 自动列生成、WPF 绑定与 <code>INotifyPropertyChanged</code>。</li>
+<li><strong>测试与基准框架</strong>：<code>BenchmarkDotNet</code> 的 <code>[Benchmark]</code> / <code>[GlobalSetup]</code>、xUnit/NUnit 的 <code>[Fact]</code> / <code>[Test]</code> 都是「特性标记 + 反射发现 + 框架调用」。</li>
+<li><strong>插件化与动态加载</strong>：运行时加载未知程序集，反射发现类型并 <code>Activator.CreateInstance</code>，实现依赖注入容器、插件系统。</li>
+<li><strong>核心价值</strong>：编译期类型未知或不想写死耦合时，反射＋特性提供了通用的元数据驱动扩展机制，极大提升框架的灵活性与复用性。</li>
+</ul>
+<h2 id="可复用要点"><a href="#可复用要点" class="headerlink" title="可复用要点"></a>可复用要点</h2><ol>
+<li>特性只是元数据标签，<strong>本身无副作用</strong>；必须有代码用反射读取它并执行相应逻辑才生效。用反射不一定用特性，用特性必定依赖反射。</li>
+<li>反射常用 API：<code>obj.GetType()</code> / <code>typeof(T)</code>、<code>GetProperties</code>、<code>GetMethods</code>、<code>PropertyInfo.GetValue/SetValue</code>、<code>MethodInfo.Invoke</code>、<code>GetCustomAttribute&lt;T&gt;()</code>、<code>Activator.CreateInstance</code>；<code>BindingFlags</code> 要同时指定 <code>Public/NonPublic</code> 与 <code>Instance/Static</code>。</li>
+<li>自定义特性 = 继承 <code>Attribute</code> + <code>[AttributeUsage(AttributeTargets.X)]</code>，支持构造位置参数与 <code>Prop = value</code> 命名参数；<code>Attribute</code> 后缀可省略。</li>
+<li>反射解决「编译期不知道具体类型」的问题：通用序列化器、Benchmark/测试框架、PropertyGrid/DataGrid、动态加载插件都依赖它；泛型 <code>new()</code> 在只有 <code>Type</code> 或动态程序集时不可用，需改用 <code>Activator.CreateInstance</code>。</li>
+</ol>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/CSharp/" rel="tag"># CSharp</a>
+              <a href="/tags/DotNet/" rel="tag"># DotNet</a>
+              <a href="/tags/Reflection/" rel="tag"># Reflection</a>
+              <a href="/tags/Attribute/" rel="tag"># Attribute</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/24/Csharp/LINQ%E5%85%A5%E9%97%A8%E7%A4%BA%E4%BE%8B%E5%8F%8A%E6%96%B0%E6%89%8B%E5%B8%B8%E7%8A%AF%E7%9A%84%E9%94%99%E8%AF%AF/" rel="prev" title="LINQ入门示例及新手常犯的错误">
+                  <i class="fa fa-angle-left"></i> LINQ入门示例及新手常犯的错误
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/26/Csharp/%E5%88%86%E4%BA%AB%E4%B8%80%E4%BA%9BNewtonsoft.Json%E7%9A%84%E5%AE%9E%E7%94%A8%E5%8A%9F%E8%83%BD%E4%B8%8E%E6%8A%80%E5%B7%A7/" rel="next" title="分享一些Newtonsoft.Json的实用功能与技巧">
+                  分享一些Newtonsoft.Json的实用功能与技巧 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">434k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">6:34</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

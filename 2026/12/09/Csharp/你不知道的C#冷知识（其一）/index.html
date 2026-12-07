@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"arthur-delacroix.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.27.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12,"width":300},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"default"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="详细内容一、命名参数之后还能继续传位置参数 问题陈述：常规函数调用按形参顺序传位置参数，或使用 参数名: 值 的命名参数跳过带默认值的中间参数；但人们通常认为一旦开始用命名参数，后面就必须全部命名。 机制：从 C# 7.2 开始，允许在命名参数之后继续使用位置参数，只要命名参数位于其声明顺序中的正确位置，后续位置参数依次补齐即可。 完整示例代码：  12345678910111213141516v">
+<meta property="og:type" content="article">
+<meta property="og:title" content="你不知道的C#冷知识（其一）">
+<meta property="og:url" content="https://arthur-delacroix.github.io/2026/12/09/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E4%B8%80%EF%BC%89/index.html">
+<meta property="og:site_name" content="Arthur&#39;s Blog">
+<meta property="og:description" content="详细内容一、命名参数之后还能继续传位置参数 问题陈述：常规函数调用按形参顺序传位置参数，或使用 参数名: 值 的命名参数跳过带默认值的中间参数；但人们通常认为一旦开始用命名参数，后面就必须全部命名。 机制：从 C# 7.2 开始，允许在命名参数之后继续使用位置参数，只要命名参数位于其声明顺序中的正确位置，后续位置参数依次补齐即可。 完整示例代码：  12345678910111213141516v">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-09T19:02:50.000Z">
+<meta property="article:modified_time" content="2026-12-30T07:51:56.949Z">
+<meta property="article:author" content="Arthur Delacroix">
+<meta property="article:tag" content="CSharp">
+<meta property="article:tag" content="DotNet">
+<meta property="article:tag" content="LINQPad">
+<meta property="article:tag" content="Programming">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://arthur-delacroix.github.io/2026/12/09/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E4%B8%80%EF%BC%89/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://arthur-delacroix.github.io/2026/12/09/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E4%B8%80%EF%BC%89/","path":"2026/12/09/Csharp/你不知道的C#冷知识（其一）/","title":"你不知道的C#冷知识（其一）"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>你不知道的C#冷知识（其一） | Arthur's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@next-theme/pjax@0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lozad@1.16.0/dist/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/pjax.js" defer></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hexo-generator-searchdb@1.5.0/dist/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+
+
+  
+  <script data-pjax async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"none","js":{"url":"https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js","integrity":"sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI="}}</script>
+<script src="/js/third-party/math/mathjax.js" defer></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/quicklink@3.0.1/dist/quicklink.umd.js" integrity="sha256-44BednzIpUeQJcY8qtLyarFu0UCCTbgmWOvaoehiFQQ=" crossorigin="anonymous" defer></script>
+  <script class="next-config" data-name="quicklink" type="application/json">{"enable":true,"home":false,"archive":false,"delay":true,"timeout":3000,"priority":true,"ignores":null,"url":"https://arthur-delacroix.github.io/2026/12/09/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E4%B8%80%EF%BC%89/"}</script>
+  <script src="/js/third-party/quicklink.js" defer></script>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Arthur's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">56</span></a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">11</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">152</span></a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%AF%A6%E7%BB%86%E5%86%85%E5%AE%B9"><span class="nav-number">1.</span> <span class="nav-text">详细内容</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E5%91%BD%E5%90%8D%E5%8F%82%E6%95%B0%E4%B9%8B%E5%90%8E%E8%BF%98%E8%83%BD%E7%BB%A7%E7%BB%AD%E4%BC%A0%E4%BD%8D%E7%BD%AE%E5%8F%82%E6%95%B0"><span class="nav-number">1.1.</span> <span class="nav-text">一、命名参数之后还能继续传位置参数</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E6%9E%9A%E4%B8%BE%E5%8F%AF%E4%BB%A5%E6%8C%87%E5%AE%9A%E5%BA%95%E5%B1%82%E6%95%B4%E6%95%B0%E7%B1%BB%E5%9E%8B"><span class="nav-number">1.2.</span> <span class="nav-text">二、枚举可以指定底层整数类型</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E6%98%BE%E5%BC%8F%E6%8E%A5%E5%8F%A3%E5%AE%9E%E7%8E%B0%EF%BC%9A%E9%9A%90%E8%97%8F%E4%B8%8D%E5%B8%8C%E6%9C%9B%E8%A2%AB%E8%B0%83%E7%94%A8%E7%9A%84%E6%88%90%E5%91%98"><span class="nav-number">1.3.</span> <span class="nav-text">三、显式接口实现：隐藏不希望被调用的成员</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E5%8F%AA%E8%A6%81%E6%8F%90%E4%BE%9B-GetAwaiter%EF%BC%8C%E4%BB%BB%E4%BD%95%E7%B1%BB%E5%9E%8B%E9%83%BD%E8%83%BD%E8%A2%AB-await"><span class="nav-number">1.4.</span> <span class="nav-text">四、只要提供 GetAwaiter，任何类型都能被 await</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%94%E3%80%81foreach-%E4%B8%8D%E8%A6%81%E6%B1%82%E5%AE%9E%E7%8E%B0-IEnumerable"><span class="nav-number">1.5.</span> <span class="nav-text">五、foreach 不要求实现 IEnumerable</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%AD%E3%80%81IAsyncEnumerable-lt-T-gt-%E4%B8%8E-await-foreach"><span class="nav-number">1.6.</span> <span class="nav-text">六、IAsyncEnumerable&lt;T&gt; 与 await foreach</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%AF%E5%A4%8D%E7%94%A8%E8%A6%81%E7%82%B9"><span class="nav-number">2.</span> <span class="nav-text">可复用要点</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Arthur Delacroix"
+      src="/images/avatar.gif">
+  <p class="site-author-name" itemprop="name">Arthur Delacroix</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">152</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">11</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">56</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/Arthur-Delacroix/arthur-delacroix.github.io" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;Arthur-Delacroix&#x2F;arthur-delacroix.github.io" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://space.bilibili.com/7176171" title="BiliBili → https:&#x2F;&#x2F;space.bilibili.com&#x2F;7176171" rel="noopener me" target="_blank"><i class="fas fa-play-circle fa-fw"></i></a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://arthur-delacroix.github.io/2026/12/09/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E4%B8%80%EF%BC%89/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Arthur Delacroix">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="你不知道的C#冷知识（其一） | Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          你不知道的C#冷知识（其一）
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-09 19:02:50" itemprop="dateCreated datePublished" datetime="2026-12-09T19:02:50+00:00">2026-12-09</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/" itemprop="url" rel="index"><span itemprop="name">CSharp</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/Programming/" itemprop="url" rel="index"><span itemprop="name">Programming</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>7.5k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>7 分钟</span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="详细内容"><a href="#详细内容" class="headerlink" title="详细内容"></a>详细内容</h2><h3 id="一、命名参数之后还能继续传位置参数"><a href="#一、命名参数之后还能继续传位置参数" class="headerlink" title="一、命名参数之后还能继续传位置参数"></a>一、命名参数之后还能继续传位置参数</h3><ul>
+<li><strong>问题陈述</strong>：常规函数调用按形参顺序传位置参数，或使用 <code>参数名: 值</code> 的命名参数跳过带默认值的中间参数；但人们通常认为一旦开始用命名参数，后面就必须全部命名。</li>
+<li><strong>机制</strong>：从 C# 7.2 开始，允许在命名参数之后继续使用位置参数，只要命名参数位于其声明顺序中的正确位置，后续位置参数依次补齐即可。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// ① 最传统的位置参数：完全按形参顺序传递</span></span><br><span class="line">    Foo(<span class="string">&quot;Tom&quot;</span>, <span class="number">18</span>, <span class="literal">true</span>);</span><br><span class="line"></span><br><span class="line">    <span class="comment">// ② 命名参数：age 有默认值，可跳过它直接给后面的 alive 赋值</span></span><br><span class="line">    Foo(<span class="string">&quot;Tom&quot;</span>, alive: <span class="literal">true</span>);</span><br><span class="line"></span><br><span class="line">    <span class="comment">// ③ C# 7.2 起的冷知识：命名参数后面还可以继续传位置参数</span></span><br><span class="line">    Foo(<span class="string">&quot;Tom&quot;</span>, age: <span class="number">18</span>, <span class="literal">true</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Foo</span>(<span class="params"><span class="built_in">string</span> name, <span class="built_in">int</span> age = <span class="number">18</span>, <span class="built_in">bool</span> alive = <span class="literal">true</span></span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="string">$&quot;name=<span class="subst">&#123;name&#125;</span>, age=<span class="subst">&#123;age&#125;</span>, alive=<span class="subst">&#123;alive&#125;</span>&quot;</span>.Dump();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>对比点</strong>：位置参数 → 命名参数（跳过默认参数）→ 非尾随命名参数混用。</li>
+<li><strong>待验证</strong>：混用时有严格的「命名参数必须处于自己原本的位置」约束，视频未展开编译器报错边界，实际使用需以编译结果为准。</li>
+</ul>
+<h3 id="二、枚举可以指定底层整数类型"><a href="#二、枚举可以指定底层整数类型" class="headerlink" title="二、枚举可以指定底层整数类型"></a>二、枚举可以指定底层整数类型</h3><ul>
+<li><strong>问题陈述</strong>：枚举成员默认是 <code>int</code>，从 0 开始递增，也可显式赋初值；但很少有人注意到枚举声明时能像「继承」一样指定底层类型。</li>
+<li><strong>机制</strong>：写法为 <code>enum Colors : byte</code>，合法底层类型为 <code>byte</code>、<code>sbyte</code>、<code>short</code>、<code>ushort</code>、<code>int</code>、<code>uint</code>、<code>long</code>、<code>ulong</code>（在 IDE 中故意写错类型，报错信息会列出合法集合）。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 默认底层类型 int，从 0 开始</span></span><br><span class="line"><span class="built_in">enum</span> ColorsDefault</span><br><span class="line">&#123;</span><br><span class="line">    Red,</span><br><span class="line">    Green,</span><br><span class="line">    Blue</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 指定底层类型为 byte，且首项从 0x01 开始</span></span><br><span class="line"><span class="built_in">enum</span> Colors : <span class="built_in">byte</span></span><br><span class="line">&#123;</span><br><span class="line">    Red = <span class="number">0x01</span>,</span><br><span class="line">    Green,</span><br><span class="line">    Blue</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// 查看每一项的实际类型代码与值：TypeCode 均为 Byte，值为 1、2、3</span></span><br><span class="line">    Enum.GetValues&lt;Colors&gt;()</span><br><span class="line">        .Select(c =&gt; (c, c.GetTypeCode()))</span><br><span class="line">        .Dump();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>输入与输出</strong>：<code>Enum.GetValues&lt;Colors&gt;()</code> 得到 <code>Red=1</code>、<code>Green=2</code>、<code>Blue=3</code>，每项的 <code>GetTypeCode()</code> 都是 <code>Byte</code>。</li>
+<li><strong>用途</strong>：控制二进制序列化、网络协议或内存占用时明确枚举的字节宽度。</li>
+</ul>
+<h3 id="三、显式接口实现：隐藏不希望被调用的成员"><a href="#三、显式接口实现：隐藏不希望被调用的成员" class="headerlink" title="三、显式接口实现：隐藏不希望被调用的成员"></a>三、显式接口实现：隐藏不希望被调用的成员</h3><ul>
+<li><strong>问题陈述</strong>：如果希望一个类对外只读、不暴露修改能力，但又要复用已有接口（如 <code>IDictionary&lt;TKey, TValue&gt;</code>）的读取契约，该怎么办？</li>
+<li><strong>机制</strong>：用 <code>接口名.方法名</code> 的形式实现接口成员（如 <code>void IFoo.Foo()</code>），不写 <code>public</code>。这样通过类实例访问不到该方法，只有把对象转换为接口类型后才能调用。</li>
+<li><strong>完整示例代码（一）：基本用法</strong></li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> <span class="title">IFoo</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">void</span> <span class="title">Foo</span>()</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">MyClass</span> : <span class="title">IFoo</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// 显式接口实现：不带 public，MyClass 实例上看不到 Foo 方法</span></span><br><span class="line">    <span class="keyword">void</span> IFoo.Foo()</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="string">&quot;Inside Foo method&quot;</span>.Dump();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">var</span> mc = <span class="keyword">new</span> MyClass();</span><br><span class="line">    <span class="comment">// mc.Foo();         // 编译错误：MyClass 不包含 Foo 的定义</span></span><br><span class="line">    ((IFoo)mc).Foo();    <span class="comment">// 转成接口后调用，输出 Inside Foo method</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>完整示例代码（二）：标准库 <code>ReadOnlyDictionary</code> 的应用</strong></li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">var</span> dic = <span class="keyword">new</span> Dictionary&lt;<span class="built_in">string</span>, <span class="built_in">string</span>&gt;();</span><br><span class="line">    dic[<span class="string">&quot;1&quot;</span>] = <span class="string">&quot;one&quot;</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">var</span> rodic = <span class="keyword">new</span> ReadOnlyDictionary&lt;<span class="built_in">string</span>, <span class="built_in">string</span>&gt;(dic);</span><br><span class="line">    rodic[<span class="string">&quot;1&quot;</span>].Dump();        <span class="comment">// one，可以读取</span></span><br><span class="line">    <span class="comment">// rodic[&quot;2&quot;] = &quot;two&quot;;    // 编译错误：索引器只读，无法写入</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>视频接着查看了 .NET 中 <code>ReadOnlyDictionary&lt;TKey, TValue&gt;</code> 的源码：它实现了 <code>IDictionary&lt;TKey, TValue&gt;</code>，但把写操作全部做成显式接口实现，并在内部直接抛异常，从而即使强转为接口也无法修改：</p>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ReadOnlyDictionary&lt;TKey, TValue&gt; 源码节选（视频中展示的实现方式）</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">ReadOnlyDictionary</span>&lt;<span class="title">TKey</span>, <span class="title">TValue</span>&gt; : <span class="title">IDictionary</span>&lt;<span class="title">TKey</span>, <span class="title">TValue</span>&gt;</span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">void</span> IDictionary&lt;TKey, TValue&gt;.Add(TKey key, TValue <span class="keyword">value</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">throw</span> <span class="keyword">new</span> NotSupportedException(System.SR.NotSupported_ReadOnlyCollection);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">bool</span> IDictionary&lt;TKey, TValue&gt;.Remove(TKey key)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">throw</span> <span class="keyword">new</span> NotSupportedException(System.SR.NotSupported_ReadOnlyCollection);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">void</span> ICollection&lt;KeyValuePair&lt;TKey, TValue&gt;&gt;.Clear()</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">throw</span> <span class="keyword">new</span> NotSupportedException(System.SR.NotSupported_ReadOnlyCollection);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// Add / Remove / Clear 之外其余读写成员均按只读语义实现</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>关键方法</strong>：显式接口实现隐藏成员 + 强转接口调用时抛 <code>NotSupportedException</code>，双保险地封闭写操作。</li>
+<li><strong>开放问题</strong>：显式实现的方法在转换后是抛异常还是静默忽略，取决于类库设计取舍；标准库选择的是明确抛异常。</li>
+</ul>
+<h3 id="四、只要提供-GetAwaiter，任何类型都能被-await"><a href="#四、只要提供-GetAwaiter，任何类型都能被-await" class="headerlink" title="四、只要提供 GetAwaiter，任何类型都能被 await"></a>四、只要提供 <code>GetAwaiter</code>，任何类型都能被 <code>await</code></h3><ul>
+<li><strong>问题陈述</strong>：<code>await</code> 通常只和 <code>Task</code> / <code>ValueTask</code> 绑定，但编译器实际检查的是「可等待模式」。</li>
+<li><strong>机制</strong>：任何提供 <code>GetAwaiter()</code> 方法的类型都能被 <code>await</code>；示例中返回 <code>System.Runtime.CompilerServices.TaskAwaiter</code>，即 <code>Task.Delay(...).GetAwaiter()</code>。</li>
+<li><strong>完整示例代码（一）：自定义可等待类</strong></li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System.Runtime.CompilerServices;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">var</span> md = <span class="keyword">new</span> MyDelay(<span class="number">2</span>);</span><br><span class="line">    <span class="keyword">await</span> md;     <span class="comment">// 等待 2 秒后结束</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">MyDelay</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> Seconds;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">MyDelay</span>(<span class="params"><span class="built_in">int</span> seconds</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">this</span>.Seconds = seconds;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> TaskAwaiter <span class="title">GetAwaiter</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">return</span> Task.Delay(TimeSpan.FromSeconds(Seconds)).GetAwaiter();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>完整示例代码（二）：改用扩展方法，逐级「魔改」到可以直接 <code>await 2</code></strong></li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System.Runtime.CompilerServices;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 先把 MyDelay 类里的 GetAwaiter 删掉，只保留 public int Seconds 与构造函数</span></span><br><span class="line"><span class="keyword">class</span> <span class="title">MyDelay</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> Seconds;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">MyDelay</span>(<span class="params"><span class="built_in">int</span> seconds</span>)</span> =&gt; Seconds = seconds;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">static</span> <span class="keyword">class</span> <span class="title">MyExtensions</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// ① 用扩展方法补回 MyDelay 的 GetAwaiter</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> TaskAwaiter <span class="title">GetAwaiter</span>(<span class="params"><span class="keyword">this</span> MyDelay md</span>)</span></span><br><span class="line">        =&gt; Task.Delay(TimeSpan.FromSeconds(md.Seconds)).GetAwaiter();</span><br><span class="line"></span><br><span class="line">    <span class="comment">// ② 给 TimeSpan 补 GetAwaiter</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> TaskAwaiter <span class="title">GetAwaiter</span>(<span class="params"><span class="keyword">this</span> TimeSpan ts</span>)</span></span><br><span class="line">        =&gt; Task.Delay(ts).GetAwaiter();</span><br><span class="line"></span><br><span class="line">    <span class="comment">// ③ 给 int 补 GetAwaiter</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> TaskAwaiter <span class="title">GetAwaiter</span>(<span class="params"><span class="keyword">this</span> <span class="built_in">int</span> seconds</span>)</span></span><br><span class="line">        =&gt; Task.Delay(TimeSpan.FromSeconds(seconds)).GetAwaiter();</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">await</span> <span class="keyword">new</span> MyDelay(<span class="number">2</span>);              <span class="comment">// 等待 2 秒</span></span><br><span class="line">    <span class="keyword">await</span> TimeSpan.FromSeconds(<span class="number">1.5</span>);   <span class="comment">// 等待 1.5 秒</span></span><br><span class="line">    <span class="keyword">await</span> <span class="number">2</span>;                           <span class="comment">// 连数字 2 都能直接 await，等待 2 秒</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>演示层次</strong>：自定义类实例方法 → 扩展方法作用于自定义类 → 扩展方法作用于 <code>TimeSpan</code> → 扩展方法作用于 <code>int</code>。这些「骚操作」来自 Nick Chapsas 的视频（见简介链接）；核心对比点是「继承 <code>Task</code>」与「满足可等待模式」两条路径，后者耦合更低。</li>
+<li><strong>细节说明</strong>：视频中 <code>MyDelay</code> 的字段起初为私有 <code>int seconds;</code>，改为扩展方法实现时改成了 <code>public int Seconds;</code>；给 <code>int</code> 写扩展方法时画面曾短暂保留 <code>Task.Delay(ts)</code>，上面按可编译版本写为 <code>TimeSpan.FromSeconds(seconds)</code>。</li>
+</ul>
+<h3 id="五、foreach-不要求实现-IEnumerable"><a href="#五、foreach-不要求实现-IEnumerable" class="headerlink" title="五、foreach 不要求实现 IEnumerable"></a>五、<code>foreach</code> 不要求实现 <code>IEnumerable</code></h3><ul>
+<li><strong>问题陈述</strong>：通常认为能被 <code>foreach</code> 遍历必须实现 <code>IEnumerable</code> / <code>IEnumerable&lt;T&gt;</code> 和 <code>IEnumerator</code>。</li>
+<li><strong>机制</strong>：编译器只要求类型提供 <code>public IEnumerator GetEnumerator()</code> 方法即可；删掉接口实现，遍历结果不变。</li>
+<li><strong>完整示例代码（一）：不实现接口的自定义类</strong></li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System.Collections;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">var</span> mc = <span class="keyword">new</span> MyClass();</span><br><span class="line">    <span class="keyword">foreach</span> (<span class="keyword">var</span> item <span class="keyword">in</span> mc)</span><br><span class="line">    &#123;</span><br><span class="line">        item.Dump();     <span class="comment">// 依次输出 0 1 2 3 4</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">MyClass</span>   <span class="comment">// 不需要写 : IEnumerable</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> IEnumerator <span class="title">GetEnumerator</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">for</span> (<span class="built_in">int</span> i = <span class="number">0</span>; i &lt; <span class="number">5</span>; i++)</span><br><span class="line">        &#123;</span><br><span class="line">            <span class="keyword">yield</span> <span class="keyword">return</span> i.ToString();</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>完整示例代码（二）：用扩展方法让整数直接被 <code>foreach</code></strong></li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System.Collections;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">foreach</span> (<span class="keyword">var</span> item <span class="keyword">in</span> <span class="number">5</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        item.Dump();     <span class="comment">// 依次输出 0 1 2 3 4</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">static</span> <span class="keyword">class</span> <span class="title">MyExtensions</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> IEnumerator <span class="title">GetEnumerator</span>(<span class="params"><span class="keyword">this</span> <span class="built_in">int</span> count</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">for</span> (<span class="built_in">int</span> i = <span class="number">0</span>; i &lt; count; i++)</span><br><span class="line">        &#123;</span><br><span class="line">            <span class="keyword">yield</span> <span class="keyword">return</span> i.ToString();</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>补充观察</strong>：视频提到非泛型版本 <code>IEnumerator</code> 如今主要在 Unity 中还能见到（与 Unity 的迭代器使用场景相关）。上面扩展方法的循环体在视频画面底部被裁掉，此处按 <code>MyClass.GetEnumerator</code> 的同款写法与口播内容补全。</li>
+</ul>
+<h3 id="六、IAsyncEnumerable-lt-T-gt-与-await-foreach"><a href="#六、IAsyncEnumerable-lt-T-gt-与-await-foreach" class="headerlink" title="六、IAsyncEnumerable&lt;T&gt; 与 await foreach"></a>六、<code>IAsyncEnumerable&lt;T&gt;</code> 与 <code>await foreach</code></h3><ul>
+<li><strong>问题陈述</strong>：需要一边异步等待、一边逐个产出元素的流式迭代，普通 <code>foreach</code> 无法等待异步操作。</li>
+<li><strong>机制</strong>：实现泛型接口 <code>IAsyncEnumerable&lt;T&gt;</code>（没有非泛型版本），在 <code>async</code> 迭代器方法中用 <code>await Task.Delay(...)</code> + <code>yield return</code> 逐个产出；消费端的 <code>await</code> 写在 <code>foreach</code> 关键字<strong>之前</strong>：<code>await foreach (var item in mc)</code>。</li>
+<li><strong>完整示例代码（一）：实现 <code>IAsyncEnumerable&lt;int&gt;</code></strong></li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">var</span> mc = <span class="keyword">new</span> MyClass();</span><br><span class="line">    <span class="keyword">await</span> <span class="keyword">foreach</span> (<span class="keyword">var</span> item <span class="keyword">in</span> mc)</span><br><span class="line">    &#123;</span><br><span class="line">        item.Dump();     <span class="comment">// 每隔 200 毫秒输出一个数字：0 1 2 3 4</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">MyClass</span> : <span class="title">IAsyncEnumerable</span>&lt;<span class="title">int</span>&gt;</span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">async</span> IAsyncEnumerator&lt;<span class="built_in">int</span>&gt; <span class="title">GetAsyncEnumerator</span>(<span class="params"></span></span></span><br><span class="line"><span class="params"><span class="function">        CancellationToken cancellationToken = <span class="literal">default</span></span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">for</span> (<span class="built_in">int</span> i = <span class="number">0</span>; i &lt; <span class="number">5</span>; i++)</span><br><span class="line">        &#123;</span><br><span class="line">            <span class="keyword">await</span> Task.Delay(<span class="number">200</span>);   <span class="comment">// 视频先用 100 毫秒，后调到 200 毫秒</span></span><br><span class="line">            <span class="keyword">yield</span> <span class="keyword">return</span> i;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>完整示例代码（二）：删掉接口，只保留方法，依旧可以 <code>await foreach</code></strong></li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">var</span> mc = <span class="keyword">new</span> MyClass();</span><br><span class="line">    <span class="keyword">await</span> <span class="keyword">foreach</span> (<span class="keyword">var</span> item <span class="keyword">in</span> mc)</span><br><span class="line">    &#123;</span><br><span class="line">        item.Dump();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">MyClass</span>   <span class="comment">// 不实现 IAsyncEnumerable&lt;int&gt;，仅提供约定方法</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">async</span> IAsyncEnumerator&lt;<span class="built_in">int</span>&gt; <span class="title">GetAsyncEnumerator</span>(<span class="params"></span></span></span><br><span class="line"><span class="params"><span class="function">        CancellationToken cancellationToken = <span class="literal">default</span></span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">for</span> (<span class="built_in">int</span> i = <span class="number">0</span>; i &lt; <span class="number">5</span>; i++)</span><br><span class="line">        &#123;</span><br><span class="line">            <span class="keyword">await</span> Task.Delay(<span class="number">200</span>);</span><br><span class="line">            <span class="keyword">yield</span> <span class="keyword">return</span> i;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>输入与输出</strong>：示例中按 100 毫秒（口播误作「0.1ms」）逐个打印数字，随后把延迟调到 200 毫秒（口播误作「0.2ms」），打印间隔相应变长。</li>
+<li><strong>延伸</strong>：与第五条同理，不必显式实现 <code>IAsyncEnumerable&lt;T&gt;</code>，只要提供 <code>GetAsyncEnumerator</code> 方法即可参与 <code>await foreach</code>。画面右侧裁掉了完整参数签名，上面按 C# 标准可编译签名补全。</li>
+</ul>
+<h2 id="可复用要点"><a href="#可复用要点" class="headerlink" title="可复用要点"></a>可复用要点</h2><ol>
+<li><strong>识别编译器的「模式约定」</strong>：<code>GetAwaiter</code>、<code>GetEnumerator</code>、<code>GetAsyncEnumerator</code> 都是编译器按方法签名识别的入口，而非必须实现接口。设计轻量类型时优先考虑提供方法，减少接口负担。</li>
+<li><strong>用显式接口实现做只读封装</strong>：当类型需要满足某接口但又必须禁止其中一部分操作时，显式实现这些成员（必要时在内部抛异常），<code>ReadOnlyDictionary</code> 就是标准范例。</li>
+<li><strong>枚举显式声明底层类型</strong>：涉及持久化、跨语言协议或内存敏感场景时，用 <code>: byte</code> / <code>: uint</code> 等固定宽度，避免依赖默认 <code>int</code>。</li>
+<li><strong>扩展方法可撬动语言语法</strong>：给 <code>int</code>、<code>TimeSpan</code> 等类型补 <code>GetAwaiter</code> 或 <code>GetEnumerator</code>，能让原本无关的语法（<code>await</code>、<code>foreach</code>）直接作用其上——适合做 DSL 或演示性代码，生产代码中应克制使用，避免可读性下降。</li>
+<li>**异步流用 <code>await foreach</code>**：逐个异步产出结果时优先使用 <code>IAsyncEnumerable&lt;T&gt;</code>，注意 <code>await</code> 放在 <code>foreach</code> 前，且方法体可结合 <code>yield return</code>。</li>
+<li><strong>技术信息提取汇总</strong>：<ul>
+<li>问题陈述：如何在不继承/不实现标准契约的前提下，让自定义类型接入 <code>await</code>、<code>foreach</code> 等语言特性，以及如何安全地裁减接口能力。</li>
+<li>输入与输出：视频中的 C# 类型与方法定义 → 编译期识别出的可等待/可遍历行为与运行结果（<code>0 1 2 3 4</code>、<code>Inside Foo method</code>、按指定时长延迟结束、按 100/200 毫秒逐个打印数字）。</li>
+<li>关键方法或机制：命名参数混用、枚举底层类型、显式接口实现、<code>GetAwaiter</code>、<code>GetEnumerator</code>、<code>GetAsyncEnumerator</code> + <code>yield return</code>。</li>
+<li>指标或评估标准：代码能否编译、等待时长是否与 <code>Task.Delay</code> 一致、只读封装能否阻止写入/删除。</li>
+<li>基线或对比点：接口实现 vs. 方法约定；<code>Task</code>/<code>ValueTask</code> vs. 自定义可等待对象；<code>foreach</code> vs. <code>await foreach</code>。</li>
+<li>待验证的开放问题：C# 7.2 命名参数与位置参数混用的具体位置约束；不同可等待对象对 <code>ConfigureAwait</code> 与异常传播的支持；扩展方法式语法糖在团队代码规范中的可接受度。</li>
+</ul>
+</li>
+</ol>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/CSharp/" rel="tag"># CSharp</a>
+              <a href="/tags/DotNet/" rel="tag"># DotNet</a>
+              <a href="/tags/Programming/" rel="tag"># Programming</a>
+              <a href="/tags/LINQPad/" rel="tag"># LINQPad</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/08/Csharp/Newtonsoft.Json.Linq%E5%AE%9E%E7%8E%B0%E5%8A%A8%E6%80%81%E8%A7%A3%E6%9E%90%E4%B8%8E%E7%94%9F%E6%88%90JSON/" rel="prev" title="Newtonsoft.Json.Linq实现动态解析与生成JSON">
+                  <i class="fa fa-angle-left"></i> Newtonsoft.Json.Linq实现动态解析与生成JSON
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/10/Csharp/%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84C#%E5%86%B7%E7%9F%A5%E8%AF%86%EF%BC%88%E5%85%B6%E4%BA%8C%EF%BC%89/" rel="next" title="你不知道的C#冷知识（其二）">
+                  你不知道的C#冷知识（其二） <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">434k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">6:34</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"arthur-delacroix.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.27.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12,"width":300},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"default"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="详细内容一、共同点：子类都能「隐藏」基类同名方法并调用 base 问题陈述：virtual + override 与 new 看起来都能让子类定义同名方法，且在子类方法体内都能用 base.Method() 调用基类实现。 机制：两种方式在通过派生类引用调用方法时表现一致，都会执行派生类的新实现；在派生类方法内部也都可以用 base 显式调用基类版本。 完整示例代码：  1234567891011">
+<meta property="og:type" content="article">
+<meta property="og:title" content="C# 中 override 与 new 覆盖基类方法有什么异同">
+<meta property="og:url" content="https://arthur-delacroix.github.io/2026/12/19/Csharp/C#%20%E4%B8%AD%20override%20%E4%B8%8E%20new%20%E8%A6%86%E7%9B%96%E5%9F%BA%E7%B1%BB%E6%96%B9%E6%B3%95%E6%9C%89%E4%BB%80%E4%B9%88%E5%BC%82%E5%90%8C/index.html">
+<meta property="og:site_name" content="Arthur&#39;s Blog">
+<meta property="og:description" content="详细内容一、共同点：子类都能「隐藏」基类同名方法并调用 base 问题陈述：virtual + override 与 new 看起来都能让子类定义同名方法，且在子类方法体内都能用 base.Method() 调用基类实现。 机制：两种方式在通过派生类引用调用方法时表现一致，都会执行派生类的新实现；在派生类方法内部也都可以用 base 显式调用基类版本。 完整示例代码：  1234567891011">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-19T16:28:35.000Z">
+<meta property="article:modified_time" content="2026-12-30T07:51:56.948Z">
+<meta property="article:author" content="Arthur Delacroix">
+<meta property="article:tag" content="CSharp">
+<meta property="article:tag" content="DotNet">
+<meta property="article:tag" content="OOP">
+<meta property="article:tag" content="Programming">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://arthur-delacroix.github.io/2026/12/19/Csharp/C#%20%E4%B8%AD%20override%20%E4%B8%8E%20new%20%E8%A6%86%E7%9B%96%E5%9F%BA%E7%B1%BB%E6%96%B9%E6%B3%95%E6%9C%89%E4%BB%80%E4%B9%88%E5%BC%82%E5%90%8C/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://arthur-delacroix.github.io/2026/12/19/Csharp/C#%20%E4%B8%AD%20override%20%E4%B8%8E%20new%20%E8%A6%86%E7%9B%96%E5%9F%BA%E7%B1%BB%E6%96%B9%E6%B3%95%E6%9C%89%E4%BB%80%E4%B9%88%E5%BC%82%E5%90%8C/","path":"2026/12/19/Csharp/C# 中 override 与 new 覆盖基类方法有什么异同/","title":"C# 中 override 与 new 覆盖基类方法有什么异同"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>C# 中 override 与 new 覆盖基类方法有什么异同 | Arthur's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@next-theme/pjax@0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.31/dist/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lozad@1.16.0/dist/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/pjax.js" defer></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hexo-generator-searchdb@1.5.0/dist/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+
+
+  
+  <script data-pjax async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"none","js":{"url":"https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js","integrity":"sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI="}}</script>
+<script src="/js/third-party/math/mathjax.js" defer></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/quicklink@3.0.1/dist/quicklink.umd.js" integrity="sha256-44BednzIpUeQJcY8qtLyarFu0UCCTbgmWOvaoehiFQQ=" crossorigin="anonymous" defer></script>
+  <script class="next-config" data-name="quicklink" type="application/json">{"enable":true,"home":false,"archive":false,"delay":true,"timeout":3000,"priority":true,"ignores":null,"url":"https://arthur-delacroix.github.io/2026/12/19/Csharp/C#%20%E4%B8%AD%20override%20%E4%B8%8E%20new%20%E8%A6%86%E7%9B%96%E5%9F%BA%E7%B1%BB%E6%96%B9%E6%B3%95%E6%9C%89%E4%BB%80%E4%B9%88%E5%BC%82%E5%90%8C/"}</script>
+  <script src="/js/third-party/quicklink.js" defer></script>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Arthur's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">56</span></a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">11</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">152</span></a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%AF%A6%E7%BB%86%E5%86%85%E5%AE%B9"><span class="nav-number">1.</span> <span class="nav-text">详细内容</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E5%85%B1%E5%90%8C%E7%82%B9%EF%BC%9A%E5%AD%90%E7%B1%BB%E9%83%BD%E8%83%BD%E3%80%8C%E9%9A%90%E8%97%8F%E3%80%8D%E5%9F%BA%E7%B1%BB%E5%90%8C%E5%90%8D%E6%96%B9%E6%B3%95%E5%B9%B6%E8%B0%83%E7%94%A8-base"><span class="nav-number">1.1.</span> <span class="nav-text">一、共同点：子类都能「隐藏」基类同名方法并调用 base</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E6%A0%B8%E5%BF%83%E5%8C%BA%E5%88%AB%EF%BC%9A%E9%80%9A%E8%BF%87%E5%9F%BA%E7%B1%BB%E5%BC%95%E7%94%A8%E6%88%96%E5%8F%8D%E5%B0%84%E8%B0%83%E7%94%A8%E6%97%B6%E8%A1%8C%E4%B8%BA%E6%88%AA%E7%84%B6%E4%B8%8D%E5%90%8C"><span class="nav-number">1.2.</span> <span class="nav-text">二、核心区别：通过基类引用或反射调用时行为截然不同</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E8%AE%BE%E8%AE%A1%E6%84%8F%E5%9B%BE%E4%B8%8E%E9%80%89%E6%8B%A9%E6%97%B6%E6%9C%BA"><span class="nav-number">1.3.</span> <span class="nav-text">三、设计意图与选择时机</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%AF%E5%A4%8D%E7%94%A8%E8%A6%81%E7%82%B9"><span class="nav-number">2.</span> <span class="nav-text">可复用要点</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Arthur Delacroix"
+      src="/images/avatar.gif">
+  <p class="site-author-name" itemprop="name">Arthur Delacroix</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">152</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">11</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">56</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/Arthur-Delacroix/arthur-delacroix.github.io" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;Arthur-Delacroix&#x2F;arthur-delacroix.github.io" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://space.bilibili.com/7176171" title="BiliBili → https:&#x2F;&#x2F;space.bilibili.com&#x2F;7176171" rel="noopener me" target="_blank"><i class="fas fa-play-circle fa-fw"></i></a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://arthur-delacroix.github.io/2026/12/19/Csharp/C#%20%E4%B8%AD%20override%20%E4%B8%8E%20new%20%E8%A6%86%E7%9B%96%E5%9F%BA%E7%B1%BB%E6%96%B9%E6%B3%95%E6%9C%89%E4%BB%80%E4%B9%88%E5%BC%82%E5%90%8C/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Arthur Delacroix">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="C# 中 override 与 new 覆盖基类方法有什么异同 | Arthur's Blog">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          C# 中 override 与 new 覆盖基类方法有什么异同
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-19 16:28:35" itemprop="dateCreated datePublished" datetime="2026-12-19T16:28:35+00:00">2026-12-19</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/" itemprop="url" rel="index"><span itemprop="name">CSharp</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/CSharp/Programming/" itemprop="url" rel="index"><span itemprop="name">Programming</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>2.3k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>2 分钟</span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="详细内容"><a href="#详细内容" class="headerlink" title="详细内容"></a>详细内容</h2><h3 id="一、共同点：子类都能「隐藏」基类同名方法并调用-base"><a href="#一、共同点：子类都能「隐藏」基类同名方法并调用-base" class="headerlink" title="一、共同点：子类都能「隐藏」基类同名方法并调用 base"></a>一、共同点：子类都能「隐藏」基类同名方法并调用 <code>base</code></h3><ul>
+<li><strong>问题陈述</strong>：<code>virtual + override</code> 与 <code>new</code> 看起来都能让子类定义同名方法，且在子类方法体内都能用 <code>base.Method()</code> 调用基类实现。</li>
+<li><strong>机制</strong>：两种方式在通过<strong>派生类引用</strong>调用方法时表现一致，都会执行派生类的新实现；在派生类方法内部也都可以用 <code>base</code> 显式调用基类版本。</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title">Person</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">virtual</span> <span class="keyword">void</span> <span class="title">Introduce</span>()</span> =&gt; <span class="string">&quot;I am a person&quot;</span>.Dump();</span><br><span class="line">&#125;</span><br><span class="line"><span class="keyword">class</span> <span class="title">Student</span> : <span class="title">Person</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">override</span> <span class="keyword">void</span> <span class="title">Introduce</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">base</span>.Introduce();          <span class="comment">// override 中也可调用基类实现</span></span><br><span class="line">        <span class="string">&quot;I am a student&quot;</span>.Dump();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">Person2</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Introduce</span>()</span> =&gt; <span class="string">&quot;I am a person&quot;</span>.Dump();   <span class="comment">// 非 virtual</span></span><br><span class="line">&#125;</span><br><span class="line"><span class="keyword">class</span> <span class="title">Student2</span> : <span class="title">Person2</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">new</span> <span class="keyword">void</span> <span class="title">Introduce</span>()    <span class="comment">// new 也可省略，但会有 CS0108 警告</span></span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">base</span>.Introduce();</span><br><span class="line">        <span class="string">&quot;I am a student&quot;</span>.Dump();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">new</span> Student().Introduce();</span><br><span class="line">    <span class="keyword">new</span> Student2().Introduce();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="二、核心区别：通过基类引用或反射调用时行为截然不同"><a href="#二、核心区别：通过基类引用或反射调用时行为截然不同" class="headerlink" title="二、核心区别：通过基类引用或反射调用时行为截然不同"></a>二、核心区别：通过基类引用或反射调用时行为截然不同</h3><ul>
+<li><strong>问题陈述</strong>：把派生类对象赋值给基类类型变量后，<code>new</code> 与 <code>override</code> 的调用结果还一样吗？</li>
+<li><strong>机制</strong>：<ul>
+<li><code>override</code> <strong>真正覆盖</strong>了虚方法槽：无论用派生类引用、基类引用，还是反射获取基类 <code>MethodInfo</code> 后 <code>Invoke</code>，都只会执行派生类的重写版本；外部无法再调用基类原实现（唯一入口是派生类内部的 <code>base.</code>）。</li>
+<li><code>new</code> <strong>只是隐藏</strong>：通过派生类引用调派生类方法；一旦转换为基类引用，调用的仍是基类方法；反射获取基类 <code>MethodInfo</code> 同样可以调到基类实现。</li>
+<li>语法上 <code>override</code> 必须显式写出，<code>new</code> 可省略（编译器只给出「是否刻意隐藏」的警告，写上 <code>new</code> 表示确认意图）。</li>
+</ul>
+</li>
+<li><strong>完整示例代码</strong>：</li>
+</ul>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title">BaseClass</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">new</span> <span class="keyword">void</span> <span class="title">F1</span>()</span> =&gt; <span class="string">&quot;BaseClass.F1 (new 隐藏)&quot;</span>.Dump();</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">virtual</span> <span class="keyword">void</span> <span class="title">F2</span>()</span> =&gt; <span class="string">&quot;BaseClass.F2 (virtual)&quot;</span>.Dump();</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">DerivedClass</span> : <span class="title">BaseClass</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">new</span> <span class="keyword">void</span> <span class="title">F1</span>()</span> =&gt; <span class="string">&quot;DerivedClass.F1&quot;</span>.Dump();</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">override</span> <span class="keyword">void</span> <span class="title">F2</span>()</span> =&gt; <span class="string">&quot;DerivedClass.F2&quot;</span>.Dump();</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">var</span> d = <span class="keyword">new</span> DerivedClass();</span><br><span class="line">    d.F1(); d.F2();                 <span class="comment">// DerivedClass.F1 / DerivedClass.F2</span></span><br><span class="line"></span><br><span class="line">    BaseClass b = <span class="keyword">new</span> DerivedClass();</span><br><span class="line">    b.F1();                         <span class="comment">// BaseClass.F1  ← new 只是隐藏，基类引用调基类方法</span></span><br><span class="line">    b.F2();                         <span class="comment">// DerivedClass.F2 ← override 真正覆盖</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// 反射验证：用基类的 MethodInfo 在派生类实例上调用</span></span><br><span class="line">    <span class="keyword">typeof</span>(BaseClass).GetMethod(<span class="string">&quot;F2&quot;</span>)!.Invoke(b, <span class="literal">null</span>); <span class="comment">// DerivedClass.F2</span></span><br><span class="line">    <span class="keyword">typeof</span>(BaseClass).GetMethod(<span class="string">&quot;F1&quot;</span>)!.Invoke(b, <span class="literal">null</span>); <span class="comment">// BaseClass.F1</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="三、设计意图与选择时机"><a href="#三、设计意图与选择时机" class="headerlink" title="三、设计意图与选择时机"></a>三、设计意图与选择时机</h3><ul>
+<li><strong>问题陈述</strong>：为什么 C# 要同时提供这两种机制？</li>
+<li><strong>机制（设计语义）</strong>：<ul>
+<li><code>virtual</code> 表明基类只提供<strong>基础/不完整实现</strong>，期望派生类给出真正完整、有意义的实现；因此基类版本不应再被调用，<code>override</code> 将其彻底覆盖。</li>
+<li>非虚的普通方法在基类中已经是<strong>完整且有意义的实现</strong>，并未设计给子类重写。若继承第三方/系统类型（如 <code>Dictionary</code> 索引器、<code>Button</code> 的某个非虚方法）时需要针对子类做特化，才用 <code>new</code> 隐藏基类成员，同时保留通过基类引用访问原方法的能力。</li>
+</ul>
+</li>
+<li><strong>结论</strong>：若一个方法本来就是为派生类重定义而设计，应直接标 <code>virtual</code> + <code>override</code>；只有面对非虚方法、且确实需要为派生类定制时，才考虑 <code>new</code>。</li>
+</ul>
+<h2 id="可复用要点"><a href="#可复用要点" class="headerlink" title="可复用要点"></a>可复用要点</h2><ol>
+<li><code>override</code> 是多态覆盖（vtable 分派），<code>new</code> 是编译期成员隐藏，二者仅在通过派生类引用调用时看起来一样。</li>
+<li>判定口诀：转型为基类后仍能调到的，是 <code>new</code>；无论如何都调不到基类原实现的（除 <code>base.</code>），是 <code>override</code>。</li>
+<li><code>new</code> 可省略但不建议，写明 <code>new</code> 表示有意隐藏、消除编译警告。</li>
+<li>优先设计 <code>virtual</code>/<code>override</code>；<code>new</code> 主要用于对非虚的第三方或系统类做局部定制。</li>
+</ol>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/CSharp/" rel="tag"># CSharp</a>
+              <a href="/tags/DotNet/" rel="tag"># DotNet</a>
+              <a href="/tags/OOP/" rel="tag"># OOP</a>
+              <a href="/tags/Programming/" rel="tag"># Programming</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/18/Csharp/C#%E4%B8%ADreadonly%E4%B8%8Econst%E5%85%B3%E9%94%AE%E5%AD%97%E7%9A%84%E5%BC%82%E5%90%8C%E5%8F%8A%E7%94%A8%E6%B3%95/" rel="prev" title="C#中readonly与const关键字的异同及用法">
+                  <i class="fa fa-angle-left"></i> C#中readonly与const关键字的异同及用法
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/20/Csharp/C#%E4%B8%AD%E9%97%AE%E5%8F%B7%EF%BC%88?%EF%BC%89%E8%BF%90%E7%AE%97%E7%AC%A6%E7%9A%84%E5%8E%86%E4%BB%A3%E6%96%B0%E5%A2%9E%E7%94%A8%E6%B3%95/" rel="next" title="C#中问号（?）运算符的历代新增用法">
+                  C#中问号（?）运算符的历代新增用法 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">434k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">6:34</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>
